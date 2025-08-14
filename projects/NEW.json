@@ -1,0 +1,35 @@
+{
+  "name": "NEW",
+  "tabs": [{
+    "tabName": "tab1",
+    "labels": [{
+      "ldrEnd": "3",
+      "ldrStart": "2",
+      "index": 1,
+      "labelName": "qwe",
+      "tolerance": {
+        "current": {
+          "value": 8,
+          "tolerance": 0
+        },
+        "falana": {
+          "value": 0,
+          "tolerance": 0
+        },
+        "thikana": {
+          "value": 0,
+          "tolerance": 0
+        },
+        "ldr": {
+          "value": 5,
+          "tolerance": 0
+        },
+        "voltage": {
+          "value": 9,
+          "tolerance": 0
+        }
+      }
+    }]
+  }],
+  "beta": "2"
+}

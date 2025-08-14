@@ -1,0 +1,159 @@
+{
+  "name": "ATHER",
+  "tabs": [
+    {
+      "tabName": "HEAD LMP",
+      "labels": [
+        {
+          "ldrEnd": "2",
+          "ldrStart": "1",
+          "index": 1,
+          "labelName": "High beam",
+          "tolerance": {
+            "current": {
+              "value": 1,
+              "tolerance": 0
+            },
+            "falana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "thikana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "ldr": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "voltage": {
+              "value": 13,
+              "tolerance": 0
+            }
+          }
+        },
+        {
+          "ldrEnd": "4",
+          "ldrStart": "3",
+          "index": 2,
+          "labelName": "Low beam",
+          "tolerance": {
+            "current": {
+              "value": 1,
+              "tolerance": 0
+            },
+            "falana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "thikana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "ldr": {
+              "value": 1,
+              "tolerance": 0
+            },
+            "voltage": {
+              "value": 14,
+              "tolerance": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tabName": "Tail lamp",
+      "labels": [
+        {
+          "ldrEnd": "1",
+          "ldrStart": "5",
+          "index": 3,
+          "labelName": "tail lamp",
+          "tolerance": {
+            "current": {
+              "value": 2,
+              "tolerance": 0
+            },
+            "falana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "thikana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "ldr": {
+              "value": 4,
+              "tolerance": 0
+            },
+            "voltage": {
+              "value": 7,
+              "tolerance": 0
+            }
+          }
+        },
+        {
+          "ldrEnd": "5",
+          "ldrStart": "5",
+          "index": 4,
+          "labelName": "Stop lamp",
+          "tolerance": {
+            "current": {
+              "value": 2,
+              "tolerance": 0
+            },
+            "falana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "thikana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "ldr": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "voltage": {
+              "value": 11,
+              "tolerance": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tabName": "position lamp",
+      "labels": [{
+        "ldrEnd": "7",
+        "ldrStart": "4",
+        "index": 5,
+        "labelName": "position lamp",
+        "tolerance": {
+          "current": {
+            "value": 2,
+            "tolerance": 0
+          },
+          "falana": {
+            "value": 0,
+            "tolerance": 0
+          },
+          "thikana": {
+            "value": 0,
+            "tolerance": 0
+          },
+          "ldr": {
+            "value": 4,
+            "tolerance": 0
+          },
+          "voltage": {
+            "value": 6,
+            "tolerance": 0
+          }
+        }
+      }]
+    }
+  ],
+  "beta": "2"
+}

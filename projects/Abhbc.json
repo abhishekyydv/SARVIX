@@ -1,0 +1,35 @@
+{
+  "name": "Abhbc",
+  "tabs": [{
+    "tabName": "cds",
+    "labels": [{
+      "ldrEnd": "10",
+      "ldrStart": "10",
+      "index": 1,
+      "labelName": "cdfb",
+      "tolerance": {
+        "current": {
+          "value": 10,
+          "tolerance": 0
+        },
+        "falana": {
+          "value": 0,
+          "tolerance": 0
+        },
+        "thikana": {
+          "value": 0,
+          "tolerance": 0
+        },
+        "ldr": {
+          "value": 10,
+          "tolerance": 0
+        },
+        "voltage": {
+          "value": 10,
+          "tolerance": 0
+        }
+      }
+    }]
+  }],
+  "beta": "8"
+}

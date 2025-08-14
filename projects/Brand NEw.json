@@ -1,0 +1,65 @@
+{
+  "name": "Brand NEw",
+  "tabs": [
+    {
+      "tabName": "TAb1",
+      "labels": [
+        {
+          "ldrEnd": "2",
+          "ldrStart": "1",
+          "index": 1,
+          "labelName": "Label 1",
+          "tolerance": {
+            "current": {
+              "value": 3,
+              "tolerance": 2
+            },
+            "falana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "thikana": {
+              "value": 0,
+              "tolerance": 0
+            },
+            "ldr": {
+              "value": 5,
+              "tolerance": 1
+            },
+            "voltage": {
+              "value": 9,
+              "tolerance": 2
+            }
+          }
+        },
+        {
+          "ldrEnd": "4",
+          "ldrStart": "3",
+          "index": 2,
+          "labelName": "Label 2",
+          "tolerance": {}
+        }
+      ]
+    },
+    {
+      "tabName": "Tab 2",
+      "labels": [
+        {
+          "ldrEnd": "6",
+          "ldrStart": "5",
+          "index": 3,
+          "labelName": "Label 3",
+          "tolerance": {}
+        },
+        {
+          "ldrEnd": "8",
+          "ldrStart": "7",
+          "index": 4,
+          "labelName": "Label 4",
+          "tolerance": {}
+        }
+      ]
+    }
+  ],
+  "beta": "2"
+}

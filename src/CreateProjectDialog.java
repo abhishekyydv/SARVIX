@@ -1,0 +1,491 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import org.json.*;
+
+public class CreateProjectDialog extends JDialog {
+    private JTextField projectNameField;
+    private JTextField betaField;
+    private JPanel configPanel;
+    private boolean isEditMode = false;
+
+    private static final Color BG_COLOR = new Color(250, 252, 255);
+    private static final Color CARD_COLOR = Color.WHITE;
+    private static final Color BORDER_COLOR = new Color(220, 225, 235);
+    private static final Color ACCENT = new Color(33, 150, 243);          // Blue
+    private static final Color ACCENT_HOVER = new Color(25, 118, 210);    // Darker Blue
+    private static final Color DELETE_RED = new Color(220, 53, 69);       // Red
+    private static final Font DEFAULT_FONT = new Font("Segoe UI Symbol", Font.PLAIN, 15);
+
+    public CreateProjectDialog(JFrame parent) {
+        super(parent, "Create New Project", true);
+        isEditMode = false;
+        initializeUI(parent, null, null);
+    }
+
+    public CreateProjectDialog(JFrame parent, String existingName, JSONObject existingData) {
+        super(parent, "Edit Project - " + existingName, true);
+        isEditMode = true;
+        initializeUI(parent, existingName, existingData);
+    }
+
+    private void initializeUI(JFrame parent, String existingName, JSONObject existingData) {
+        setSize(1000, 700);
+        setLocationRelativeTo(parent);
+        setLayout(new BorderLayout());
+        getContentPane().setBackground(BG_COLOR);
+        UIManager.put("Label.font", DEFAULT_FONT);
+        UIManager.put("Button.font", DEFAULT_FONT);
+
+        // NAVIGATION BAR (Back + Project Name + Add Tab)
+        JPanel navWrapper = new JPanel();
+        navWrapper.setLayout(new BoxLayout(navWrapper, BoxLayout.Y_AXIS));
+        navWrapper.setBackground(BG_COLOR);
+
+        JPanel navBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        navBar.setBackground(BG_COLOR);
+        JButton backButton = new JButton("← Back");
+        styleBackButton(backButton);
+        backButton.addActionListener(e -> dispose());
+        navBar.add(backButton);
+
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
+        topPanel.setBackground(BG_COLOR);
+        topPanel.add(new JLabel("Project Name:"));
+        projectNameField = new JTextField(isEditMode ? existingName : "", 25);
+        if (isEditMode) projectNameField.setEnabled(false);
+        topPanel.add(projectNameField);
+
+        topPanel.add(new JLabel("βVALUE:"));
+betaField = new JTextField(8);
+topPanel.add(betaField);
+
+        JButton addTabButton = new JButton("➕ Add Tab");
+        styleActionButton(addTabButton);
+        topPanel.add(addTabButton);
+
+        navWrapper.add(navBar);
+        navWrapper.add(topPanel);
+        add(navWrapper, BorderLayout.NORTH);
+
+        // CONFIG PANEL
+        configPanel = new JPanel();
+        configPanel.setLayout(new BoxLayout(configPanel, BoxLayout.Y_AXIS));
+        configPanel.setBackground(BG_COLOR);
+        JScrollPane scrollPane = new JScrollPane(configPanel);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(30); // Faster scroll
+
+        scrollPane.setBorder(BorderFactory.createEmptyBorder(15, 25, 15, 25));
+        add(scrollPane, BorderLayout.CENTER);
+
+        // BOTTOM SAVE BUTTON
+        JButton saveBtn = new JButton("💾 Save Project");
+        styleActionButton(saveBtn);
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
+        bottomPanel.setBackground(BG_COLOR);
+        bottomPanel.add(saveBtn);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        // Load existing tabs (Edit Mode)
+        if (isEditMode && existingData != null) {
+            if (existingData.has("beta")) {
+    betaField.setText(existingData.get("beta").toString());
+}
+
+            JSONArray tabs = existingData.getJSONArray("tabs");
+            for (int i = 0; i < tabs.length(); i++) {
+                JSONObject tab = tabs.getJSONObject(i);
+                JPanel panel = createTabConfigurator(i + 1);
+                JTextField tabNameField = (JTextField) panel.getClientProperty("tabNameField");
+                JPanel labelPanel = (JPanel) panel.getClientProperty("labels");
+
+                tabNameField.setText(tab.getString("tabName"));
+
+                JSONArray labels = tab.optJSONArray("labels");
+                if (labels != null) {
+                    for (int j = 0; j < labels.length(); j++) {
+                        JSONObject labelObj = labels.getJSONObject(j);
+                        LabelConfigPanel labelComponent = new LabelConfigPanel();
+                        
+                        labelComponent.labelNameField.setText(labelObj.optString("labelName", ""));
+                        labelComponent.tolerance = labelObj.optJSONObject("tolerance");
+                        if (labelObj.has("index")) {
+    labelComponent.indexDropdown.setSelectedItem(labelObj.getInt("index"));
+}
+                        if (labelObj.has("ldrStart")) {
+    labelComponent.startIndexField.setText(labelObj.getString("ldrStart"));
+}
+if (labelObj.has("ldrEnd")) {
+    labelComponent.endIndexField.setText(labelObj.getString("ldrEnd"));
+}
+
+
+                        labelPanel.add(labelComponent);
+                    }
+                }
+
+                configPanel.add(Box.createVerticalStrut(10));
+                configPanel.add(panel);
+            }
+        } else {
+            configPanel.add(Box.createVerticalStrut(10));
+            configPanel.add(createTabConfigurator(1));
+        }
+
+        // Add Tab Logic
+        addTabButton.addActionListener(e -> {
+            int count = 0;
+for (Component comp : configPanel.getComponents()) {
+    if (comp instanceof JPanel && ((JPanel) comp).getClientProperty("tabNameField") != null) {
+        count++;
+    }
+}
+
+
+            if (count >= 6) {
+                JOptionPane.showMessageDialog(this, "Maximum 6 tabs allowed.");
+                return;
+            }
+
+            configPanel.add(Box.createVerticalStrut(10));
+            configPanel.add(createTabConfigurator(count + 1));
+            configPanel.revalidate();
+            configPanel.repaint();
+        });
+
+        // Save Project Logic
+        saveBtn.addActionListener(e -> {
+            String projectName = projectNameField.getText().trim();
+            if (projectName.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Project name cannot be empty.");
+                return;
+            }
+
+            JSONArray tabsArray = new JSONArray();
+Set<Integer> usedIndices = new HashSet<>();  // ✅ This is what you add ABOVE the tab loop
+
+for (Component comp : configPanel.getComponents()) {
+    if (comp instanceof JPanel) {
+        JPanel tabPanel = (JPanel) comp;
+        JTextField tabNameField = (JTextField) tabPanel.getClientProperty("tabNameField");
+        JPanel labelPanel = (JPanel) tabPanel.getClientProperty("labels");
+
+        if (tabNameField == null || labelPanel == null) continue;
+
+        String tabName = tabNameField.getText().trim();
+        if (tabName.isEmpty()) continue;
+
+        JSONArray labelsArray = new JSONArray();
+        for (Component c : labelPanel.getComponents()) {
+            if (c instanceof LabelConfigPanel labelComponent) {
+                int selectedIndex = (Integer) labelComponent.indexDropdown.getSelectedItem();  // get selected index
+
+                if (usedIndices.contains(selectedIndex)) {
+                    JOptionPane.showMessageDialog(this, "Duplicate index " + selectedIndex + " found.\nIndex must be unique across entire project.");
+                    return;
+                }
+
+                usedIndices.add(selectedIndex);  // track used index
+                labelsArray.put(labelComponent.toJSON());
+            }
+        }
+
+        JSONObject tabObj = new JSONObject();
+        tabObj.put("tabName", tabName);
+        tabObj.put("labels", labelsArray);
+        
+        tabsArray.put(tabObj);
+    }
+}
+
+
+            JSONObject projectObj = new JSONObject();
+            projectObj.put("name", projectName);
+            projectObj.put("tabs", tabsArray);
+            projectObj.put("beta", betaField.getText().trim());
+            
+            String betaValue = betaField.getText().trim();
+if (betaValue.isEmpty()) {
+    JOptionPane.showMessageDialog(this, "Please enter βVALUE.");
+    return;
+}
+
+
+
+            ProjectManager.saveProjectToFile(projectName, projectObj);
+            JOptionPane.showMessageDialog(this, "Project saved successfully.");
+            dispose();
+
+            if (getParent() instanceof ProjectManagerUI manager) {
+                manager.loadProjectList();
+            }
+        });
+
+        setVisible(true);
+    }
+
+    private JPanel createTabConfigurator(int index) {
+    JPanel cardPanel = new JPanel(new BorderLayout(10, 10));
+    cardPanel.setBackground(CARD_COLOR);
+    cardPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(200, 200, 200)),
+            BorderFactory.createEmptyBorder(15, 20, 15, 20)
+    ));
+
+    // Top section: Tab Name + ❌ Delete + 📄 Duplicate
+    JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+    top.setOpaque(false);
+
+    JLabel tabLabel = new JLabel("Tab Name:");
+    JTextField tabNameField = new JTextField(20);
+    JButton deleteBtn = new JButton("❌");
+    JButton duplicateBtn = new JButton("📄");
+
+    styleDeleteButton(deleteBtn);
+    styleDuplicateButton(duplicateBtn);
+
+    deleteBtn.addActionListener(e -> {
+        configPanel.remove(cardPanel);
+        configPanel.revalidate();
+        configPanel.repaint();
+    });
+
+    duplicateBtn.addActionListener(e -> {
+        int realTabCount = 0;
+        for (Component comp : configPanel.getComponents()) {
+            if (comp instanceof JPanel && ((JPanel) comp).getClientProperty("tabNameField") != null) {
+                realTabCount++;
+            }
+        }
+
+        if (realTabCount >= 6) {
+            JOptionPane.showMessageDialog(this, "Maximum 6 tabs allowed.");
+            return;
+        }
+
+        JPanel duplicate = cloneTabPanel(cardPanel);
+        configPanel.add(Box.createVerticalStrut(10));
+        configPanel.add(duplicate);
+        configPanel.revalidate();
+        configPanel.repaint();
+    });
+
+    top.add(tabLabel);
+    top.add(tabNameField);
+    top.add(deleteBtn);
+    top.add(duplicateBtn);
+
+    cardPanel.add(top, BorderLayout.NORTH);
+
+    // Center label area
+    JPanel labelListPanel = new JPanel();
+    labelListPanel.setLayout(new BoxLayout(labelListPanel, BoxLayout.Y_AXIS));
+    labelListPanel.setOpaque(false);
+
+    // Smaller ➕ Add Label Button
+    JButton addLabelButton = new JButton("➕ Add Label");
+    addLabelButton.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 13));
+    addLabelButton.setBackground(new Color(0xE3F2FD));
+    addLabelButton.setForeground(Color.BLACK);
+    addLabelButton.setFocusPainted(false);
+    addLabelButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    addLabelButton.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+
+    addLabelButton.addActionListener(e -> {
+        long labelCount = Arrays.stream(labelListPanel.getComponents())
+    .filter(c -> c instanceof LabelConfigPanel)
+    .count();
+
+if (labelCount >= 6) {
+    JOptionPane.showMessageDialog(this, "Only 6 labels allowed per tab.");
+    return;
+}
+
+        LabelConfigPanel labelRow = new LabelConfigPanel();
+        labelListPanel.add(Box.createVerticalStrut(8));
+        labelListPanel.add(labelRow);
+        labelListPanel.revalidate();
+        labelListPanel.repaint();
+    });
+
+    JPanel labelWrapper = new JPanel(new BorderLayout());
+    labelWrapper.setOpaque(false);
+    labelWrapper.add(labelListPanel, BorderLayout.CENTER);
+
+    JPanel addLabelButtonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 10));
+    addLabelButtonPanel.setOpaque(false);
+    addLabelButtonPanel.add(addLabelButton);
+    labelWrapper.add(addLabelButtonPanel, BorderLayout.SOUTH);
+
+    cardPanel.add(labelWrapper, BorderLayout.CENTER);
+
+    // Save for later reference
+    cardPanel.putClientProperty("tabNameField", tabNameField);
+    cardPanel.putClientProperty("labels", labelListPanel);
+
+    return cardPanel;
+}
+
+
+    private JPanel cloneTabPanel(JPanel original) {
+        JTextField originalTabName = (JTextField) original.getClientProperty("tabNameField");
+        JPanel originalLabelPanel = (JPanel) original.getClientProperty("labels");
+
+        JPanel newTab = createTabConfigurator(0);
+        JTextField newTabNameField = (JTextField) newTab.getClientProperty("tabNameField");
+        JPanel newLabelPanel = (JPanel) newTab.getClientProperty("labels");
+
+        newTabNameField.setText(originalTabName.getText() + " (Copy)");
+
+        for (Component c : originalLabelPanel.getComponents()) {
+            if (c instanceof LabelConfigPanel oldLabel) {
+                LabelConfigPanel copy = new LabelConfigPanel();
+                copy.labelNameField.setText(oldLabel.labelNameField.getText());
+                copy.tolerance = new JSONObject(oldLabel.tolerance.toString());
+                newLabelPanel.add(copy);
+            }
+        }
+
+        return newTab;
+    }
+
+    public class LabelConfigPanel extends JPanel {
+    JTextField labelNameField;
+    JTextField startIndexField;
+    JTextField endIndexField;
+    JSONObject tolerance = new JSONObject();
+    JComboBox<Integer> indexDropdown;
+
+        public LabelConfigPanel() {
+            setLayout(new FlowLayout(FlowLayout.LEFT, 10, 5));
+            setOpaque(false);
+
+            labelNameField = new JTextField(14);
+            Integer[] indices = new Integer[20];
+for (int i = 0; i < 20; i++) indices[i] = i + 1;
+indexDropdown = new JComboBox<>(indices);
+indexDropdown.setPreferredSize(new Dimension(60, 34));
+            JButton configBtn = new JButton("⚙️");
+            JButton deleteBtn = new JButton("❌");
+
+            styleMiniButton(configBtn);
+            styleDeleteButton(deleteBtn);
+
+            configBtn.addActionListener(e -> {
+                new ToleranceConfigDialog(CreateProjectDialog.this, tolerance);
+            });
+
+            deleteBtn.addActionListener(e -> {
+                Container parent = getParent();
+                if (parent != null) {
+                    parent.remove(this);
+                    parent.revalidate();
+                    parent.repaint();
+                }
+            });
+
+            add(new JLabel("Label:"));
+            add(labelNameField);
+            add(new JLabel("Index:"));
+add(indexDropdown);
+add(new JLabel("LDR Start:"));
+startIndexField = new JTextField(3);
+add(startIndexField);
+
+add(new JLabel("LDR End:"));
+endIndexField = new JTextField(3);
+add(endIndexField);
+
+            add(configBtn);
+            add(deleteBtn);
+        }
+
+        public JSONObject toJSON() {
+    JSONObject obj = new JSONObject();
+    obj.put("labelName", labelNameField.getText().trim());
+    obj.put("tolerance", tolerance);
+    obj.put("index", (Integer) indexDropdown.getSelectedItem());
+
+    // Add LDR range values
+    obj.put("ldrStart", startIndexField.getText().trim());
+    obj.put("ldrEnd", endIndexField.getText().trim());
+
+    return obj;
+}
+
+    }
+
+    private void styleActionButton(JButton btn) {
+         btn.setFont(new Font("Segoe UI Symbol", Font.BOLD, 14));
+        btn.setBackground(ACCENT);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        btn.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) { btn.setBackground(ACCENT_HOVER); }
+            public void mouseExited(MouseEvent e) { btn.setBackground(ACCENT); }
+        });
+    }
+    
+
+    private void styleMiniButton(JButton btn) {
+        btn.setFont(new Font("Segoe UI Symbol", Font.BOLD, 14));
+        btn.setBackground(new Color(100, 181, 246));
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setMargin(new Insets(4, 10, 4, 10));
+    }
+
+    private void styleDeleteButton(JButton button) {
+    button.setBackground(new Color(220, 53, 69)); // red
+    button.setForeground(Color.WHITE);
+    button.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 13));
+    button.setFocusPainted(false);
+    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    button.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+    button.addMouseListener(new MouseAdapter() {
+        public void mouseEntered(MouseEvent e) {
+            button.setBackground(new Color(180, 40, 55));
+        }
+        public void mouseExited(MouseEvent e) {
+            button.setBackground(new Color(220, 53, 69));
+        }
+    });
+}
+
+private void styleDuplicateButton(JButton button) {
+    button.setBackground(new Color(255, 193, 7)); // amber
+    button.setForeground(Color.BLACK);
+    button.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 13));
+    button.setFocusPainted(false);
+    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    button.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+    button.addMouseListener(new MouseAdapter() {
+        public void mouseEntered(MouseEvent e) {
+            button.setBackground(new Color(255, 160, 0));
+        }
+
+        public void mouseExited(MouseEvent e) {
+            button.setBackground(new Color(255, 193, 7));
+        }
+    });
+}
+
+    private void styleBackButton(JButton btn) {
+        btn.setFont(new Font("Segoe UI Symbol", Font.BOLD, 14));
+        btn.setBackground(ACCENT);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        btn.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) { btn.setBackground(ACCENT_HOVER); }
+            public void mouseExited(MouseEvent e) { btn.setBackground(ACCENT); }
+        });
+    }
+}

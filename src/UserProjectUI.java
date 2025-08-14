@@ -24,6 +24,10 @@ private String lastDetectedPort = "";
 private SerialPort selectedPort; // Used for reading/writing to serial
 private java.util.List<SerialPort> detectedUSBPorts = new ArrayList<>(); // Holds available USB ports
 private boolean portSelectionShown = false;
+private JComboBox<String> portDropdown = new JComboBox<>();
+private DefaultComboBoxModel<String> portModel = new DefaultComboBoxModel<>();
+
+
 
 private int totalPassed = 0;
 private int totalFailed = 0;
@@ -250,14 +254,33 @@ private Map<Integer, JLabel> thikanaStatusMap = new HashMap<>();
         userRow.add(enterBtn);
 
         currentUserLabel = new JLabel("Current User: Not Set");
+         currentUserLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         usbLabel = new JLabel("USB: Not Connected");
         usbLabel.setForeground(Color.RED);
+        usbLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        
+        portDropdown.setModel(portModel);
+portDropdown.setVisible(false);  // initially hidden
+
+// Compact fixed size
+Dimension size = new Dimension(210, 25);  // reasonable small size
+portDropdown.setPreferredSize(size);
+portDropdown.setMaximumSize(size);
+portDropdown.setMinimumSize(size);
+
+// Prevent stretch
+portDropdown.setPrototypeDisplayValue("COMxx");
+ portDropdown.setAlignmentX(Component.LEFT_ALIGNMENT);// forces compact width, ignores text length
+
+
         
 
 
         leftPanel.add(userRow);
         leftPanel.add(currentUserLabel);
         leftPanel.add(usbLabel);
+        leftPanel.add(portDropdown);  
         
         
         bottomPanel.add(leftPanel, BorderLayout.WEST);
@@ -369,7 +392,15 @@ bottomPanel.add(rightPanel, BorderLayout.EAST);
 
         
         
-        
+        portDropdown.addActionListener(e -> {
+    int selectedIndex = portDropdown.getSelectedIndex();
+    if (selectedIndex >= 0 && selectedIndex < detectedUSBPorts.size()) {
+        selectedPort = detectedUSBPorts.get(selectedIndex);
+        usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
+        usbLabel.setForeground(new Color(56, 142, 60));
+    }
+});
+
         
         
         
@@ -641,29 +672,57 @@ private void startUSBDetectionTimer() {
         }
 
         SwingUtilities.invokeLater(() -> {
-            if (detectedUSBPorts.isEmpty()) {
-                usbLabel.setText("USB: Not Connected");
-                usbLabel.setForeground(Color.RED);
-                selectedPort = null;
-                portSelectionShown = false;  // reset flag when no device
-            } else if (detectedUSBPorts.size() == 1) {
-                selectedPort = detectedUSBPorts.get(0);
-                usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
-                usbLabel.setForeground(new Color(56, 142, 60));
-                portSelectionShown = false;  // reset flag if single device
-            } else {
-                if (!portSelectionShown) {
-                    // Stop timer to prevent multiple dialogs
-                    usbCheckTimer.stop();
+    if (detectedUSBPorts.isEmpty()) {
+        usbLabel.setText("USB: Not Connected");
+        usbLabel.setForeground(Color.RED);
+        selectedPort = null;
+        portDropdown.setVisible(false);
+        portModel.removeAllElements();
+    } else if (detectedUSBPorts.size() == 1) {
+        SerialPort onlyPort = detectedUSBPorts.get(0);
 
-                    portSelectionShown = true;
-                    promptUserToSelectPort();
+        // If selectedPort is different, update it
+        if (selectedPort == null || !selectedPort.getSystemPortName().equals(onlyPort.getSystemPortName())) {
+            selectedPort = onlyPort;
+            usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
+            usbLabel.setForeground(new Color(56, 142, 60));
+        }
 
-                    // After selection, restart timer
-                    usbCheckTimer.start();
-                }
-            }
-        });
+        portDropdown.setVisible(false);
+        portModel.removeAllElements();
+    } else {
+        // Multiple ports detected
+        usbLabel.setText("Multiple USB ports detected:");
+        usbLabel.setForeground(Color.ORANGE);
+
+        // Save current selection string (to restore it)
+        String currentSelection = (String) portDropdown.getSelectedItem();
+
+        // Repopulate dropdown **only if the port list changed**
+        portModel.removeAllElements();
+        for (SerialPort port : detectedUSBPorts) {
+            portModel.addElement(port.getSystemPortName() + " - " + port.getDescriptivePortName());
+        }
+
+        portDropdown.setVisible(true);
+
+        // Try to preserve selection
+        if (currentSelection != null) {
+            portDropdown.setSelectedItem(currentSelection);
+        }
+
+        // Update selectedPort from dropdown (if nothing was selected before)
+        if (selectedPort == null || !detectedUSBPorts.stream().anyMatch(p -> p.getSystemPortName().equals(selectedPort.getSystemPortName()))) {
+            // Auto select first if previously selected port is gone
+            selectedPort = detectedUSBPorts.get(0);
+            portDropdown.setSelectedIndex(0);
+            usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
+            usbLabel.setForeground(new Color(56, 142, 60));
+        }
+    }
+});
+
+
     });
 
     usbCheckTimer.start();

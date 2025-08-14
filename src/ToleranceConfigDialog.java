@@ -64,15 +64,25 @@ public class ToleranceConfigDialog extends JDialog {
 
             gbc.gridx = 1;
             JTextField valField = new JTextField(8);
-            valField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            tablePanel.add(valField, gbc);
-            valueFields.put(key, valField);
+valField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+if (targetJson.has(key)) {
+    JSONObject obj = targetJson.getJSONObject(key);
+    valField.setText(String.valueOf(obj.optDouble("value", 0.0)));
+}
+tablePanel.add(valField, gbc);
+valueFields.put(key, valField);
 
-            gbc.gridx = 2;
-            JTextField tolField = new JTextField(8);
-            tolField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            tablePanel.add(tolField, gbc);
-            toleranceFields.put(key, tolField);
+gbc.gridx = 2;
+
+JTextField tolField = new JTextField(8);
+tolField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+if (targetJson.has(key)) {
+    JSONObject obj = targetJson.getJSONObject(key);
+    tolField.setText(String.valueOf(obj.optDouble("tolerance", 0.0)));
+}
+tablePanel.add(tolField, gbc);
+toleranceFields.put(key, tolField);
+
         }
 
         add(tablePanel, BorderLayout.CENTER);
@@ -91,27 +101,35 @@ public class ToleranceConfigDialog extends JDialog {
         saveBtn.setBorder(BorderFactory.createEmptyBorder(8, 30, 8, 30));
 
         saveBtn.addActionListener(e -> {
-            try {
-                for (String param : parameters) {
-                    String key = param.toLowerCase();
-                    int value = Integer.parseInt(valueFields.get(key).getText().trim());
-                    int tolerance = Integer.parseInt(toleranceFields.get(key).getText().trim());
+    try {
+        for (String param : parameters) {
+            String key = param.toLowerCase();
 
-                    JSONObject obj = new JSONObject();
-                    obj.put("value", value);
-                    obj.put("tolerance", tolerance);
-                    targetJson.put(key, obj);
-                }
+            // Read and parse value field; if empty, treat as 0
+            String valText = valueFields.get(key).getText().trim();
+            double value = valText.isEmpty() ? 0.0 : Double.parseDouble(valText);
 
-                JOptionPane.showMessageDialog(this, "Parameters saved successfully.");
-                dispose();
+            // Read and parse tolerance field; if empty, treat as 0
+            String tolText = toleranceFields.get(key).getText().trim();
+            double tolerance = tolText.isEmpty() ? 0.0 : Double.parseDouble(tolText);
 
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Please enter valid integer values for all fields.");
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
-            }
-        });
+            JSONObject obj = new JSONObject();
+            obj.put("value", value);
+            obj.put("tolerance", tolerance);
+            targetJson.put(key, obj);
+        }
+
+        JOptionPane.showMessageDialog(this, "Parameters saved successfully.");
+        dispose();
+
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Please enter valid numeric values (integer or decimal) or leave fields empty.");
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+    }
+});
+
+
 
         bottomPanel.add(saveBtn);
         add(bottomPanel, BorderLayout.SOUTH);

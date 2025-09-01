@@ -12,12 +12,14 @@ public class MainUI extends JFrame {
     private Map<JRadioButton, String> radioMap;
     private JPanel projectPanel;
 
-    // 🎨 Cool Blues Palette
-   private static final Color BG_COLOR = new Color(11,49,56);        
-private static final Color CARD_BG = new Color(14,138,162);         
-private static final Color HOVER = new Color(180,197,228);
-private static final Color TEXT_COLOR = new Color(46,46,58);      
-private static final Color TEXT_COLOR2 = new Color(242,244,243); 
+    //  Cool Color Palette
+    //private static final Color BG_COLOR     = new Color(11, 49, 56);        // Dark Teal / Deep Cyan
+    private static final Color BG_COLOR     = new Color(12, 22, 24); 
+    private static final Color CARD_BG     = new Color(221, 45, 74); 
+    //private static final Color CARD_BG      = new Color(14, 138, 162);      // Medium Cyan / Teal Blue
+    private static final Color HOVER        = new Color(180, 197, 228);     // Light Periwinkle / Soft Blue
+    private static final Color TEXT_COLOR   = new Color(46, 46, 58);        // Charcoal / Dark Slate
+    private static final Color TEXT_COLOR2  = new Color(242, 244, 243);     // Off-White / Light Gray
 
 
     public MainUI() {
@@ -78,7 +80,8 @@ bottomPanel.setBackground(TEXT_COLOR2);
 bottomPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
 
 // Next Button
-nextButton = new JButton("Next \u2192"); // → arrow symbol
+nextButton = new JButton("Next \u2192");
+nextButton.setToolTipText("Click here to proceed");// → arrow symbol
 nextButton.setEnabled(false);
 styleActionButton(nextButton);
 nextButton.addActionListener(e -> openSelectedProject());
@@ -122,7 +125,7 @@ add(bottomPanel, BorderLayout.SOUTH);
             }
         });
     }
-
+    
    private void styleActionButton(JButton button) {
     // Base button styles
     button.setBackground(BG_COLOR);  // Base background color (Primary accent color)
@@ -186,7 +189,7 @@ add(bottomPanel, BorderLayout.SOUTH);
             String username = userField.getText().trim();
             String password = new String(passField.getPassword());
 
-            if ("admin".equals(username) && "123".equals(password)) {
+            if ("".equals(username) && "".equals(password)) {
                 new ProjectManagerUI();
             } else {
                 JOptionPane.showMessageDialog(this, "Invalid credentials!");
@@ -229,6 +232,7 @@ add(bottomPanel, BorderLayout.SOUTH);
 
     private void loadProjects() {
         reloadProjectList(); // Initial load
+        
     }
 
     private void openSelectedProject() {

@@ -13,7 +13,7 @@ public class ToleranceConfigDialog extends JDialog {
         setLayout(new BorderLayout(15, 15));
         getContentPane().setBackground(new Color(245, 248, 255));
 
-        String[] parameters = {"Voltage", "Current", "LDR", "Falana", "Thikana"};
+        String[] parameters = {"Voltage(V)", "Current(A)", "LDR", "Falana", "Thikana"};
         Map<String, JTextField> valueFields = new HashMap<>();
         Map<String, JTextField> toleranceFields = new HashMap<>();
 
@@ -43,12 +43,12 @@ public class ToleranceConfigDialog extends JDialog {
         tablePanel.add(paramLabel, gbc);
 
         gbc.gridx = 1;
-        JLabel valueLabel = new JLabel("   Value   ");
+        JLabel valueLabel = new JLabel("      Value      ");
         valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         tablePanel.add(valueLabel, gbc);
 
         gbc.gridx = 2;
-        JLabel tolLabel = new JLabel("Tolerance");
+        JLabel tolLabel = new JLabel("Tolerance(%)");
         tolLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
         tablePanel.add(tolLabel, gbc);
 

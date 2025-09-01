@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Beam GUI Help</title>
+</head>
+<body style="font-family: Arial; padding: 20px;">
+    <h1>Welcome to Beam Infotech's Automotive JIG</h1>
+    <p>This application helps you create and manage testing projects related to bike automotive lamps.</p>
+
+    <h2>Overview</h2>
+    <p>This app allows you to organize lamps by projects, add tabs for different lamp groups, and configure parameters and tolerances for each lamp.</p>
+
+    <h2>1. Creating a New Project</h2>
+    <ul>
+        <li>Click <b>"Create New Project"</b> to open the project dialog.</li>
+        <li>Enter a unique project name, e.g., <i>"ATHER"</i>.</li>
+        <li>Project name cannot be changed after saving.</li>
+    </ul>
+
+    <h2>2. Organizing Lamps by Tabs</h2>
+    <p>Tabs represent groups of lamps. Each tab contains lamps of a particular category.</p>
+    <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse;">
+        <thead>
+            <tr><th>Tab Name</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><b>Head Lamp</b></td><td>Front bike lights like High Beam, Low Beam</td></tr>
+            <tr><td><b>Tail Lamp</b></td><td>Rear bike lamps such as brake light</td></tr>
+            <tr><td><b>Indicators</b></td><td>Turn signals on the bike</td></tr>
+        </tbody>
+    </table>
+    <p>You can add up to 6 tabs, rename, delete, or duplicate them.</p>
+
+    <h2>3. Adding Lamps inside Tabs</h2>
+    <p>Within each tab, add lamps like High Beam or Low Beam. Example for Head Lamp tab:</p>
+    <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse;">
+        <thead>
+            <tr><th>Lamp Name</th><th>Index</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>High Beam</td><td>1</td><td>The high beam lamp</td></tr>
+            <tr><td>Low Beam</td><td>2</td><td>Normal driving beam</td></tr>
+            <tr><td>Daytime Running Light (DRL)</td><td>3</td><td>Daytime lamp</td></tr>
+        </tbody>
+    </table>
+
+    <h2>4. Configuring Parameters for Each Lamp</h2>
+    <p>Click the ⚙️ Configure button next to a lamp to set these parameters:</p>
+    <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse;">
+        <thead>
+            <tr><th>Parameter</th><th>Value</th><th>Tolerance</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Voltage</td><td>12.5 V</td><td>±0.5 V</td><td>Expected voltage range</td></tr>
+            <tr><td>Current</td><td>2.0 A</td><td>±0.1 A</td><td>Expected current draw</td></tr>
+            <tr><td>LDR (Light Resistance)</td><td>300 Ω</td><td>±50 Ω</td><td>Acceptable light sensor range</td></tr>
+            <tr><td>Falana / Thikana</td><td>0.0</td><td>0.0</td><td>Custom parameters (optional)</td></tr>
+        </tbody>
+    </table>
+
+    <h2>5. Saving Your Project</h2>
+    <ul>
+        <li>After configuring tabs and lamps, click <b>💾 Save Project</b>.</li>
+        <li>Validation ensures:</li>
+        <ul>
+            <li>Unique lamp indexes</li>
+            <li>Non-empty project name</li>
+            <li>βVALUE parameter is set</li>
+        </ul>
+        <li>If all checks pass, your project is saved and visible on the dashboard.</li>
+    </ul>
+
+    <h2>Summary Example: "ATHER Bike Lamps" Project</h2>
+    <table border="1" cellpadding="5" cellspacing="0" style="border-collapse: collapse;">
+        <thead>
+            <tr><th>Step</th><th>Action</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Create Project</td><td>Name the project</td><td>ATHER Bike Lamps</td></tr>
+            <tr><td>Add Tab</td><td>Create tab for head lamps</td><td>Head Lamp</td></tr>
+            <tr><td>Add Lamps</td><td>Add lamps under tab</td><td>High Beam (index 1), Low Beam (index 2)</td></tr>
+            <tr><td>Configure Lamps</td><td>Set voltage, current, and LDR</td><td>Voltage=12.5V ±0.5, Current=2.0A ±0.1</td></tr>
+            <tr><td>Save Project</td><td>Save configured project</td><td>Project saved successfully</td></tr>
+        </tbody>
+    </table>
+
+    <h2>FAQs</h2>
+    <p><b>Q:</b> How many lamps can I add?<br><b>A:</b> Up to 6 lamps per tab.</p>
+    <p><b>Q:</b> Can I duplicate a tab?<br><b>A:</b> Yes, use the 📄 duplicate button on the tab.</p>
+    <p><b>Q:</b> What does βVALUE mean?<br><b>A:</b> It is a global configuration parameter used across all tabs.</p>
+
+    <h2>Contact</h2>
+    <p>Email: support@beam.com</p>
+</body>
+</html>

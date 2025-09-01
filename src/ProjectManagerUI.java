@@ -8,7 +8,9 @@ public class ProjectManagerUI extends JFrame {
     private DefaultListModel<String> listModel;
     private JList<String> projectList;
 
-    private static final Color BG_COLOR = new Color(244, 246, 248);       // Light gray
+    //private static final Color BG_COLOR = new Color(244, 246, 248); // Light gray
+    private static final Color BG_COLOR     = new Color(12, 22, 24);
+    private static final Color TOP_COLOR = new Color(244, 246, 248);
     private static final Color ACCENT = new Color(25, 118, 210);          // Blue
     private static final Color ACCENT_HOVER = new Color(21, 101, 192);    // Darker blue
     private static final Color TEXT_COLOR = new Color(33, 33, 33);        // Dark gray
@@ -39,9 +41,9 @@ public class ProjectManagerUI extends JFrame {
 
     public ProjectManagerUI() {
         // Global font styling
-        UIManager.put("Label.font", new Font("Segoe UI", Font.PLAIN, 16));
+        UIManager.put("Label.font", new Font("Times New Roman", Font.PLAIN, 16));
         UIManager.put("Button.font", new Font("Segoe UI Symbol", Font.BOLD, 16));
-        UIManager.put("List.font", new Font("Segoe UI", Font.PLAIN, 16));
+        UIManager.put("List.font", new Font("Times New Roman", Font.PLAIN, 16));
 
         setTitle("Manage Projects");
         setSize(1000, 700);
@@ -57,8 +59,15 @@ topBar.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
 // Left side: Back button
 JButton backButton = createColoredButton("\u2190 Back", new Color(33, 150, 243), new Color(21, 101, 192));
+backButton.setToolTipText("Go Back");
 backButton.addActionListener(e -> dispose()); // or navigate
 topBar.add(backButton, BorderLayout.WEST);
+
+// CENTER: Title label
+JLabel titleLabel = new JLabel("Manage Projects", SwingConstants.CENTER);
+titleLabel.setFont(new Font("Times New Roman", Font.BOLD, 25));
+titleLabel.setForeground(Color.WHITE);
+topBar.add(titleLabel, BorderLayout.CENTER);
 
 // Right side: Self Calibration button
 JButton calibrateButton = createColoredButton("\u2699 Self Calibration", new Color(76, 175, 80), new Color(56, 142, 60));
@@ -86,12 +95,16 @@ add(topBar, BorderLayout.NORTH);
         // 🎛 Button Panel
         JPanel buttonPanel = new JPanel(new GridLayout(1, 5, 10, 10));
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        buttonPanel.setBackground(BG_COLOR);
+        buttonPanel.setBackground(TOP_COLOR);
 
         JButton createBtn = createColoredButton("\u2795 Create", new Color(25, 118, 210), new Color(17, 82, 147));  // Blue
-JButton editBtn = createColoredButton("\u270E Edit", new Color(245, 124, 0), new Color(230, 81, 0));         // Orange
-JButton duplicateBtn = createColoredButton("\u25A2 Duplicate", new Color(0, 137, 123), new Color(0, 105, 92)); // Teal
-JButton deleteBtn = createColoredButton("\u2716 Delete", new Color(211, 47, 47), new Color(183, 28, 28));     // Red
+        createBtn.setToolTipText("Create New project");
+        JButton editBtn = createColoredButton("\u270E Edit", new Color(245, 124, 0), new Color(230, 81, 0));         // Orange
+        editBtn.setToolTipText("Edit existing project");
+        JButton duplicateBtn = createColoredButton("\u25A2 Duplicate", new Color(0, 137, 123), new Color(0, 105, 92)); // Teal
+        duplicateBtn.setToolTipText("Duplicate any project");
+        JButton deleteBtn = createColoredButton("\u2716 Delete", new Color(211, 47, 47), new Color(183, 28, 28));     // Red
+        deleteBtn.setToolTipText("Delete project");
 
 
         buttonPanel.add(createBtn);

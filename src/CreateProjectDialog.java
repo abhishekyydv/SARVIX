@@ -1,6 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,12 +14,13 @@ public class CreateProjectDialog extends JDialog {
     private boolean isEditMode = false;
 
     private static final Color BG_COLOR = new Color(250, 252, 255);
+   private static final Color TOP_COLOR = new Color(12, 22, 24);
     private static final Color CARD_COLOR = Color.WHITE;
     private static final Color BORDER_COLOR = new Color(220, 225, 235);
     private static final Color ACCENT = new Color(33, 150, 243);          // Blue
     private static final Color ACCENT_HOVER = new Color(25, 118, 210);    // Darker Blue
     private static final Color DELETE_RED = new Color(220, 53, 69);       // Red
-    private static final Font DEFAULT_FONT = new Font("Segoe UI Symbol", Font.PLAIN, 15);
+    private static final Font DEFAULT_FONT = new Font("Times New Roman", Font.PLAIN, 15);
 
     public CreateProjectDialog(JFrame parent) {
         super(parent, "Create New Project", true);
@@ -33,7 +35,7 @@ public class CreateProjectDialog extends JDialog {
     }
 
     private void initializeUI(JFrame parent, String existingName, JSONObject existingData) {
-        setSize(1000, 700);
+        setSize(1500, 900);
         setLocationRelativeTo(parent);
         setLayout(new BorderLayout());
         getContentPane().setBackground(BG_COLOR);
@@ -42,15 +44,62 @@ public class CreateProjectDialog extends JDialog {
 
         // NAVIGATION BAR (Back + Project Name + Add Tab)
         JPanel navWrapper = new JPanel();
-        navWrapper.setLayout(new BoxLayout(navWrapper, BoxLayout.Y_AXIS));
-        navWrapper.setBackground(BG_COLOR);
+navWrapper.setLayout(new BoxLayout(navWrapper, BoxLayout.Y_AXIS));
+navWrapper.setBackground(BG_COLOR);
 
-        JPanel navBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        navBar.setBackground(BG_COLOR);
-        JButton backButton = new JButton("← Back");
-        styleBackButton(backButton);
-        backButton.addActionListener(e -> dispose());
-        navBar.add(backButton);
+// Use BorderLayout for navBar to allow LEFT and CENTER placement
+JPanel navBar = new JPanel(new BorderLayout());
+navBar.setBackground(TOP_COLOR);
+navBar.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+// Back button on the left
+JButton backButton = new JButton("← Back");
+styleBackButton(backButton);
+backButton.addActionListener(e -> dispose());
+navBar.add(backButton, BorderLayout.WEST);
+
+JButton helpButton = new JButton("?");
+helpButton.setBackground(ACCENT);
+helpButton.setForeground(Color.WHITE);
+helpButton.setFont(new Font("Segoe UI Symbol", Font.BOLD, 14));
+navBar.add(helpButton, BorderLayout.EAST);
+helpButton.addActionListener(e -> {
+    try {
+        File helpFile = new File("D:\\Abhishekyydv\\Basics\\UniversalBuckConverter\\src\\resources\\help.html"); // or use full path if needed
+        if (!helpFile.exists()) {
+            JOptionPane.showMessageDialog(this, "Help file not found!", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Create editor pane to show HTML
+        JEditorPane editorPane = new JEditorPane(helpFile.toURI().toURL());
+        editorPane.setEditable(false);
+        editorPane.setContentType("text/html");
+
+        JScrollPane scrollPane = new JScrollPane(editorPane);
+        scrollPane.setPreferredSize(new Dimension(800, 600));
+
+        // Show in dialog
+        JDialog helpDialog = new JDialog(this, "Help / Documentation", true);
+        helpDialog.getContentPane().add(scrollPane);
+        helpDialog.pack();
+        helpDialog.setLocationRelativeTo(this);
+        helpDialog.setVisible(true);
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this, "Unable to load help page:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+});
+
+// Title in the center
+JLabel titleLabel = new JLabel("Create Project", SwingConstants.CENTER);
+titleLabel.setFont(new Font("Times New Roman", Font.BOLD, 25));
+titleLabel.setForeground(Color.WHITE);  // or Color.WHITE if background is dark
+titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
+navBar.add(titleLabel, BorderLayout.CENTER);
+
+// Add to wrapper
+navWrapper.add(navBar);
+        
 
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
         topPanel.setBackground(BG_COLOR);
@@ -64,6 +113,7 @@ betaField = new JTextField(8);
 topPanel.add(betaField);
 
         JButton addTabButton = new JButton("➕ Add Tab");
+        addTabButton.setToolTipText("Click to add a new tab");
         styleActionButton(addTabButton);
         topPanel.add(addTabButton);
 
@@ -83,6 +133,7 @@ topPanel.add(betaField);
 
         // BOTTOM SAVE BUTTON
         JButton saveBtn = new JButton("💾 Save Project");
+        saveBtn.setToolTipText("Click to Save Project");
         styleActionButton(saveBtn);
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
         bottomPanel.setBackground(BG_COLOR);
@@ -105,7 +156,7 @@ topPanel.add(betaField);
                 tabNameField.setText(tab.getString("tabName"));
 
                 JSONArray labels = tab.optJSONArray("labels");
-                if (labels != null) {
+                if (labels != null)  {
                     for (int j = 0; j < labels.length(); j++) {
                         JSONObject labelObj = labels.getJSONObject(j);
                         LabelConfigPanel labelComponent = new LabelConfigPanel();
@@ -163,6 +214,7 @@ for (Component comp : configPanel.getComponents()) {
                 JOptionPane.showMessageDialog(this, "Project name cannot be empty.");
                 return;
             }
+            
 
             JSONArray tabsArray = new JSONArray();
 Set<Integer> usedIndices = new HashSet<>();  // ✅ This is what you add ABOVE the tab loop
@@ -176,7 +228,10 @@ for (Component comp : configPanel.getComponents()) {
         if (tabNameField == null || labelPanel == null) continue;
 
         String tabName = tabNameField.getText().trim();
-        if (tabName.isEmpty()) continue;
+        if (tabName.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Tab name cannot be empty.");
+                return;
+            }
 
         JSONArray labelsArray = new JSONArray();
         for (Component c : labelPanel.getComponents()) {
@@ -242,6 +297,7 @@ if (betaValue.isEmpty()) {
     JLabel tabLabel = new JLabel("Tab Name:");
     JTextField tabNameField = new JTextField(20);
     JButton deleteBtn = new JButton("❌");
+    deleteBtn.setToolTipText("Delete this Tab");
     JButton duplicateBtn = new JButton("📄");
 
     styleDeleteButton(deleteBtn);
@@ -286,7 +342,8 @@ if (betaValue.isEmpty()) {
     labelListPanel.setOpaque(false);
 
     // Smaller ➕ Add Label Button
-    JButton addLabelButton = new JButton("➕ Add Label");
+    JButton addLabelButton = new JButton("➕ Add Lamp");
+    addLabelButton.setToolTipText("Click to add a new Lamp");
     addLabelButton.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 13));
     addLabelButton.setBackground(new Color(0xE3F2FD));
     addLabelButton.setForeground(Color.BLACK);
@@ -300,7 +357,7 @@ if (betaValue.isEmpty()) {
     .count();
 
 if (labelCount >= 6) {
-    JOptionPane.showMessageDialog(this, "Only 6 labels allowed per tab.");
+    JOptionPane.showMessageDialog(this, "Only 6 Lamps allowed per tab.");
     return;
 }
 
@@ -360,47 +417,93 @@ if (labelCount >= 6) {
     JComboBox<Integer> indexDropdown;
 
         public LabelConfigPanel() {
-            setLayout(new FlowLayout(FlowLayout.LEFT, 10, 5));
-            setOpaque(false);
+            setLayout(new GridBagLayout());
+    setOpaque(false);
+    GridBagConstraints gbc = new GridBagConstraints();
 
-            labelNameField = new JTextField(14);
-            Integer[] indices = new Integer[20];
-for (int i = 0; i < 20; i++) indices[i] = i + 1;
-indexDropdown = new JComboBox<>(indices);
-indexDropdown.setPreferredSize(new Dimension(60, 34));
-            JButton configBtn = new JButton("⚙️");
-            JButton deleteBtn = new JButton("❌");
+    labelNameField = new JTextField(14);
+    labelNameField.setPreferredSize(new Dimension(150, 25));
 
-            styleMiniButton(configBtn);
-            styleDeleteButton(deleteBtn);
+    Integer[] indices = new Integer[20];
+    for (int i = 0; i < 20; i++) indices[i] = i + 1;
+    indexDropdown = new JComboBox<>(indices);
+    indexDropdown.setPreferredSize(new Dimension(80, 25));
+    indexDropdown.setToolTipText("Select an unique index value for each Lamp");
 
-            configBtn.addActionListener(e -> {
-                new ToleranceConfigDialog(CreateProjectDialog.this, tolerance);
-            });
+    startIndexField = new JTextField(3);
+    startIndexField.setPreferredSize(new Dimension(50, 25));
 
-            deleteBtn.addActionListener(e -> {
-                Container parent = getParent();
-                if (parent != null) {
-                    parent.remove(this);
-                    parent.revalidate();
-                    parent.repaint();
-                }
-            });
+    endIndexField = new JTextField(3);
+    endIndexField.setPreferredSize(new Dimension(50, 25));
 
-            add(new JLabel("Label:"));
-            add(labelNameField);
-            add(new JLabel("Index:"));
-add(indexDropdown);
-add(new JLabel("LDR Start:"));
-startIndexField = new JTextField(3);
-add(startIndexField);
+    JButton configBtn = new JButton("⚙️");
+    configBtn.setPreferredSize(new Dimension(60, 30));
+    configBtn.setToolTipText("Write Parameter Values and Tolerance");
+    styleMiniButton(configBtn);
 
-add(new JLabel("LDR End:"));
-endIndexField = new JTextField(3);
-add(endIndexField);
+    JButton deleteBtn = new JButton("❌");
+    deleteBtn.setPreferredSize(new Dimension(60, 30));
+    deleteBtn.setToolTipText("Delete this Lamp");
+    styleDeleteButton(deleteBtn);
 
-            add(configBtn);
-            add(deleteBtn);
+    configBtn.addActionListener(e -> {
+        new ToleranceConfigDialog(CreateProjectDialog.this, tolerance);
+    });
+
+    deleteBtn.addActionListener(e -> {
+        Container parent = getParent();
+        if (parent != null) {
+            parent.remove(this);
+            parent.revalidate();
+            parent.repaint();
+        }
+    });
+
+    gbc.insets = new Insets(5, 10, 5, 10);
+    gbc.fill = GridBagConstraints.HORIZONTAL;
+    gbc.anchor = GridBagConstraints.WEST; 
+
+    // Row 0 - Labels
+    gbc.gridy = 0;
+
+    gbc.gridx = 0;
+    add(new JLabel("Lamp Name:"), gbc);
+
+    gbc.gridx = 1;
+    add(new JLabel("Index:"), gbc);
+
+    gbc.gridx = 2;
+    add(new JLabel("LDR Start:"), gbc);
+
+    gbc.gridx = 3;
+    add(new JLabel("LDR End:"), gbc);
+
+    gbc.gridx = 4;
+    add(new JLabel("Configure:"), gbc);
+
+    gbc.gridx = 5;
+    add(new JLabel("Delete:"), gbc);
+
+    // Row 1 - Inputs
+    gbc.gridy = 1;
+
+    gbc.gridx = 0;
+    add(labelNameField, gbc);
+
+    gbc.gridx = 1;
+    add(indexDropdown, gbc);
+
+    gbc.gridx = 2;
+    add(startIndexField, gbc);
+
+    gbc.gridx = 3;
+    add(endIndexField, gbc);
+
+    gbc.gridx = 4;
+    add(configBtn, gbc);
+
+    gbc.gridx = 5;
+    add(deleteBtn, gbc);
         }
 
         public JSONObject toJSON() {
@@ -465,6 +568,7 @@ private void styleDuplicateButton(JButton button) {
     button.setFocusPainted(false);
     button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     button.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+    button.setToolTipText("Duplicate this Tab");
     button.addMouseListener(new MouseAdapter() {
         public void mouseEntered(MouseEvent e) {
             button.setBackground(new Color(255, 160, 0));
@@ -483,6 +587,7 @@ private void styleDuplicateButton(JButton button) {
         btn.setFocusPainted(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        btn.setToolTipText("Go Back");
         btn.addMouseListener(new MouseAdapter() {
             public void mouseEntered(MouseEvent e) { btn.setBackground(ACCENT_HOVER); }
             public void mouseExited(MouseEvent e) { btn.setBackground(ACCENT); }

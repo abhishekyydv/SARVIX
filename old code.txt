@@ -1,0 +1,585 @@
+#define _MAIN_C_
+
+#include "led.h"
+#include "delay.h"
+#include "sys.h"
+#include "mm32_device.h"
+#include "hal_conf.h"
+
+#define uvlo 1055 																															// Integer ADC value for the under voltage lockout i.e. 7V
+#define ovlo 3880																																// Integer ADC value for the over voltage lockout i.e. 27V
+
+#define vout_tolerance 10																												// Integer value to set the window for the voltage regulation
+#define max_duty 240																														// Max allowed duty cycle to prevent system over shoot 
+
+#define LDR_up_lim 1000																													// Upper limit of LDR
+#define LDR_low_lim 2000																												// Lower limit of LDR
+
+#define SCD_limit 1180																													// Short circuit limit i.e. ~4A
+#define amb_limit 2000																													// Ambient temperature limit in integer
+#define mos_limit 2000																													// Power MOSFET temperature limit in integer
+
+bool softstart_flag = 0;																												// Flag to check softstart has completed
+bool fault_flag = 0;																														// Flag to check for any fault
+
+uint8_t duty = 0;																																// duty cycle from 0-480 = 0%-100%
+uint8_t check_counter = 0;																											// 1ms counter to generate a basic timer
+
+uint16_t Vin = 0;																																// Input voltage
+uint16_t Vout = 0;																															// Output voltage
+uint16_t cs = 0;																																// Output Current
+uint16_t amb_temp = 0;																													// Jig ambient temperature
+uint16_t mos_temp = 0;																													// Switching power MOSFET temperature
+uint16_t cs_limit = 300;																												// Gain: 11, Current sense: 33mE (i.e. 2081 = 7A)
+uint16_t Vout_limit = 430;																											// Integer ADC value for the output voltage i.e. 9V(1270),
+uint16_t regulation_up_lim  = 0;																								// Upper voltage limit for regulation
+uint16_t regulation_low_lim =0;																									// Lower voltage limit for regulation
+uint16_t LDR[32] = {0};																													// Store ADC data of all LDRs
+
+uint16_t print_1 = 0;																														// Just to print variables in live watch
+uint16_t print_2 = 0;																														// Just to print variables in live watch
+
+void GPIO_init(void);																														// GPIO initialisation
+void tim1_init(void);																														// Timer 1 initialisation for PWM for power MOS
+void ADC_init(ADCCHANNEL_TypeDef adc_channel); 																	// ADC initialisation
+uint16_t get_adc_value(ADCCHANNEL_TypeDef adc_channel);													// Funtion to get the ADC value from the selected channel
+uint16_t remove_noise(uint16_t temp);																						// Remove any unwanted noise from the signal
+void softstart(void);																														// Start PWM softly to prevent inrush current
+void vin_adc(void);																															// Read input ADCs values
+void vout_adc(void);																														// Read input ADCs values
+void regulation(void);																													// Adjust PWM according to output voltage
+void protections(void);																													// Voltage and temperature protections
+void short_circuit(void);																												// Check for the short circuit
+void UART_config(void);																													// UART Configuration 
+void shiftOut(uint8_t SR1, uint8_t SR2);																				// send shift register data
+void set_GPIO_bit(GPIO_TypeDef* port, u16 pin, bool val);												// Set GPIO pin to the bit value
+void set_mux(uint8_t sel_line);																									// Set the mux value select lines
+bool check_LDR(uint8_t start, uint8_t end);																			// Check all LDR values and return as true if all OK
+//void EXTIX_Init(void);										
+//void EXTI0_1_IRQHandler(void);																								// External interrupt function
+
+void GPIO_init(void)
+{
+		GPIO_InitTypeDef  GPIO_InitStructure;
+
+    RCC_AHBPeriphClockCmd(RCC_AHBENR_GPIOA, ENABLE);														//Enable portA clock
+		RCC_AHBPeriphClockCmd(RCC_AHBENR_GPIOB, ENABLE);														//Enable portB clock
+		RCC_APB1PeriphClockCmd(RCC_APB1ENR_ADC1, ENABLE);                           //Enable ADC1 clock
+	
+    GPIO_PinAFConfig(GPIOA, GPIO_PinSource9, GPIO_AF_2);												//Configure GPIO as PWM output
+		GPIO_PinAFConfig(GPIOA, GPIO_PinSource3, GPIO_AF_1);												//RX
+    GPIO_PinAFConfig(GPIOA, GPIO_PinSource12, GPIO_AF_1);												//TX
+	
+		GPIO_StructInit(&GPIO_InitStructure);	
+	
+		/*GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1;																		//MUX enable pin
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOB, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_7;																	//MUX ADC 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;                           
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;                               
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_11;																//Input Voltage ADC
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;                           
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;                               
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_15;																//Load Current sense
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;                           
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;                               
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+	
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_2;																	//Output Voltage Feedback ADC
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;                           
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;                               
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin = GPIO_Pin_3;																		//UART1_RX    GPIOA.3 
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_FLOATING;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin = GPIO_Pin_12;																	//UART1_TX   GPIOA.12 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);*/
+		
+		GPIO_InitStructure.GPIO_Pin = GPIO_Pin_5;																		//shift register Latch
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin = GPIO_Pin_4;																		//shiftOut register Data
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_6;																	//shift register clock 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		/*GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_10;																//MUX select line S0 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_8;																	//MUX select line S1 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_1;																	//MUX select line S2 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+		GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_0;																	//MUX select line S3 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+		
+    GPIO_InitStructure.GPIO_Pin  =  GPIO_Pin_9;																	//Switching MOS PWM 
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+
+		GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0;																		//Status Indication LED
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_Init(GPIOB, &GPIO_InitStructure);*/
+}
+
+/*void disable_unused_GPIOs(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure;
+
+    // Enable all clocks again in case needed
+    RCC_AHBPeriphClockCmd(RCC_AHBENR_GPIOA | RCC_AHBENR_GPIOB, ENABLE);
+
+    // Set all GPIOA except PA4, PA5, PA6 as input (Hi-Z or pulled down)
+    uint16_t disableMaskA = GPIO_Pin_All ;   //& ~(GPIO_Pin_4 | GPIO_Pin_5 | GPIO_Pin_6);
+    GPIO_InitStructure.GPIO_Pin = disableMaskA;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IN_FLOATING;
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_2MHz;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+
+    // Disable all GPIOB (optional, depends on use case)
+    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_All;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IN_FLOATING;
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_2MHz;
+    GPIO_Init(GPIOB, &GPIO_InitStructure);
+
+    
+}*/
+
+
+void tim1_init(void)
+{
+		TIM_TimeBaseInitTypeDef  TIM_TimeBaseStructure;
+
+    RCC_APB1PeriphClockCmd(RCC_APB1ENR_TIM1, ENABLE);
+    TIM_TimeBaseStructInit(&TIM_TimeBaseStructure);
+    TIM_TimeBaseStructure.TIM_Period = 240;																			//Period
+    TIM_TimeBaseStructure.TIM_Prescaler = 2;																		//Presclaer
+    TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;											//Setting Clock Segmentation
+    TIM_TimeBaseStructure.TIM_RepetitionCounter = 0;
+    TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up;									//TIM Upward Counting Mode
+    TIM_TimeBaseInit(TIM1, &TIM_TimeBaseStructure);
+		
+		TIM_OCInitTypeDef  TIM_OCInitStructure;
+    TIM_OCStructInit(&TIM_OCInitStructure);
+    TIM_OCInitStructure.TIM_OCMode = TIM_OCMode_PWM2;														//Select Timer Mode: TIM Pulse Width Modulation Mode 2
+    TIM_OCInitStructure.TIM_OutputState = TIM_OutputState_Enable;	
+    TIM_OCInitStructure.TIM_Pulse = 0;																					//Setting the Pulse Value of the Capture Comparison Register to be Loaded
+    TIM_OCInitStructure.TIM_OCPolarity = TIM_OCPolarity_Low;										//Output polarity: TIM output is more polar
+    
+		TIM_OC1Init(TIM1, &TIM_OCInitStructure);
+		TIM_OC1PreloadConfig(TIM1, TIM_OCPreload_Enable);
+		TIM_ITConfig(TIM1, TIM_IT_COM, ENABLE);
+    TIM_CtrlPWMOutputs(TIM1, ENABLE);
+}
+
+void ADC_init(ADCCHANNEL_TypeDef adc_channel)
+{
+    ADC_InitTypeDef  ADC_InitStructure;
+    ADC_StructInit(&ADC_InitStructure);
+		NVIC_InitTypeDef NVIC_InitStructure;
+	
+		ADC_ANY_Cmd(ADC1, DISABLE);                                                 //Disable ANYChan to control ADC sample
+    ADC_ANY_NUM_Config(ADC1, 0);                                                //set Single(one) Channel as Analog iuput
+    ADC_ANY_CH_Config(ADC1, 0, adc_channel);                                	  //assign ADC channel 5 to RANK 0;
+    ADC_ANY_Cmd(ADC1, ENABLE); 
+    
+		ADC_InitStructure.ADC_Resolution = ADC_Resolution_12b;											//ADC prescale factor
+    ADC_InitStructure.ADC_PRESCARE = ADC_PCLK2_PRESCARE_2;											//Set ADC mode to continuous conversion mode
+    ADC_InitStructure.ADC_Mode = ADC_Mode_Imm;																	//AD data right-justified
+    ADC_InitStructure.ADC_DataAlign = ADC_DataAlign_Right;
+    ADC_InitStructure.ADC_ExternalTrigConv = ADC_ExternalTrigConv_T1_CC1;
+    ADC_Init(ADC1, &ADC_InitStructure);																					//ADCxSampleTimeConfig(ADC1, ADC_Samctl_13_5);
+		ADC1->CFGR &= ~ADC_CFGR_SAMCTL;										
+    ADC1->CFGR |= ADC_Samctl_13_5;																							//Sampling Time
+		ADC_Cmd(ADC1, ENABLE);
+		NVIC_InitStructure.NVIC_IRQChannel = ADC_COMP_IRQn;
+		NVIC_InitStructure.NVIC_IRQChannelPriority = 0x02;
+		NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+		NVIC_Init(&NVIC_InitStructure);
+}
+
+void UART1_NVIC_Init(u32 bound){
+    UART_InitTypeDef UART_InitStructure;
+    NVIC_InitTypeDef NVIC_InitStructure;
+    RCC_APB1PeriphClockCmd(RCC_APB1RSTR_UART1, ENABLE);
+    RCC_AHBPeriphClockCmd(RCC_AHBENR_GPIOA, ENABLE);
+    NVIC_InitStructure.NVIC_IRQChannel = UART1_IRQn;           									// 	UART1 NVIC
+    NVIC_InitStructure.NVIC_IRQChannelPriority = 3;            									// 	Interrupt Priority Set 3
+    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+    GPIO_PinAFConfig(GPIOA, GPIO_PinSource3, GPIO_AF_1);
+    GPIO_PinAFConfig(GPIOA, GPIO_PinSource12, GPIO_AF_1);
+    UART_StructInit(&UART_InitStructure);
+    UART_InitStructure.BaudRate = bound;                         								//	Baud rate
+    UART_InitStructure.WordLength = UART_WordLength_8b;         							 	//	The word length is in 8-bit data format.
+    UART_InitStructure.StopBits = UART_StopBits_1;               								// 	1 Stop Bit config..
+    UART_InitStructure.Parity = UART_Parity_No;                  								//	No even check bit.
+    UART_InitStructure.HWFlowControl = UART_HWFlowControl_None;  								//	No hardware data flow control.
+    UART_InitStructure.Mode = UART_Mode_Rx | UART_Mode_Tx;       								// 	Both RX & TX Select
+    UART_Init(UART1, &UART_InitStructure);                       								// 	UART1 Init.
+    UART_ITConfig(UART1, UART_IT_RXIEN, ENABLE);                 								// 	UART1 IT Configure
+    UART_Cmd(UART1, ENABLE);                                     								// 	UART1 Enable 
+}
+
+/*void EXTIX_Init(void)
+{
+    EXTI_InitTypeDef EXTI_InitStructure;
+    NVIC_InitTypeDef NVIC_InitStructure;
+
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_SYSCFG, ENABLE);
+
+		SYSCFG_EXTILineConfig(EXTI_PortSourceGPIOA, EXTI_PinSource4);
+
+    EXTI_InitStructure.EXTI_Line = EXTI_Line4;
+    EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising;
+    EXTI_InitStructure.EXTI_LineCmd = ENABLE;
+    EXTI_Init(&EXTI_InitStructure);
+
+    NVIC_InitStructure.NVIC_IRQChannel = EXTI4_15_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPriority = 0x01;
+    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+}*/
+
+/*void EXTI4_15_IRQHandler(void)
+{
+		if(GPIO_ReadInputDataBit(GPIOA,GPIO_Pin_4) == 1) 
+		{
+			duty = 0; 
+			fault_flag = 1;
+			EXTI_ClearFlag(EXTI_Line4);
+		}
+		WRITE_REG(TIM1->CCR1, duty);
+}*/
+
+uint16_t get_adc_value(ADCCHANNEL_TypeDef adc_channel)
+{
+	uint16_t adc_val = 0;
+	ADC_init(adc_channel);
+  ADC_SoftwareStartConvCmd(ADC1, ENABLE);
+  while(ADC_GetFlagStatus(ADC1, ADC_IT_EOC) == 0);
+  ADC_ClearFlag(ADC1, ADC_IT_EOC);
+  adc_val = ADC_GetConversionValue(ADC1);
+  return adc_val;
+}
+
+uint16_t remove_noise(uint16_t temp)
+{
+	if(temp > 4096)
+		{
+			temp = 0;
+		}
+	return temp;
+}
+
+void softstart(void)
+{
+	while(Vout < Vout_limit)
+	{
+		regulation();
+		short_circuit();
+		DELAY_Ms(10);
+	}
+	softstart_flag = 1;
+}
+
+/*****************************************Output Voltage******************************************/
+void vout_adc(void)
+{
+	Vout = get_adc_value(ADC_Channel_5);			//ADC channel 5, Pin 20, Port A, pin 2
+	Vout = remove_noise(Vout);
+}
+
+/**************************************Load current sensing***************************************/
+void cs_adc(void)
+{
+	cs = get_adc_value(ADC_Channel_6);				//ADC channel 6, Pin 19, Port A, pin 15
+	cs = remove_noise(cs);
+}
+
+/***************************************UART1 Interrupt handle here***********************************************************/
+void UART1_IRQHandler(void)
+	{
+  static uint8_t Index=0;
+	unsigned char  RX_DATA[16];
+	uint16_t RX_Value=0;
+	if(UART_GetITStatus(UART1, UART_IT_RXIEN)  != RESET)
+		{
+			UART_ClearITPendingBit(UART1, UART_IT_RXIEN);
+			RX_DATA[Index] = UART_ReceiveData(UART1);
+		  Index++;
+		if(Index>=16){
+			Index=0;
+			RX_Value=(uint16_t)(RX_DATA[2]<<8)|RX_DATA[1];
+			if(RX_DATA[0]=='$' && (RX_Value>430 ||RX_Value<1800))
+				{
+				Vout_limit=RX_Value;
+				regulation_up_lim  =Vout_limit + vout_tolerance;
+				regulation_low_lim  =Vout_limit - vout_tolerance;
+			}
+			RX_Value=(uint16_t)(RX_DATA[5]<<8)|RX_DATA[4];
+			if(RX_DATA[3]=='&'&&(RX_Value>300 ||RX_Value<2081))
+				{
+				cs_limit=RX_Value;
+			}
+		}
+	}
+}
+                                                                                                                                                                                                                                                                      
+/***************************************************Shift Register******************************************************/
+ void shiftOut(uint8_t SR1, uint8_t SR2)
+{
+	volatile uint8_t i;
+	GPIO_ResetBits(GPIOA, GPIO_Pin_5);																						//Latch pin low
+	for (i = 0; i < 8; i++)  
+	{	
+		set_GPIO_bit(GPIOA, GPIO_Pin_4, (SR1 & 1));
+		SR1 >>= 1;
+		GPIO_SetBits(GPIOA, GPIO_Pin_6);																						//Generate clock: high
+		DELAY_Us(5);
+		GPIO_ResetBits(GPIOA, GPIO_Pin_6);																					//Generate clock: low	
+		DELAY_Us(5);
+	}
+	for (i = 0; i < 8; i++)  
+	{	
+		set_GPIO_bit(GPIOA, GPIO_Pin_4, (SR2 & 1));
+		SR2 >>= 1;
+		GPIO_SetBits(GPIOA, GPIO_Pin_6);																						//Generate clock: high
+		DELAY_Us(5);
+		GPIO_ResetBits(GPIOA, GPIO_Pin_6);																					//Generate clock: low	
+		DELAY_Us(5);
+	}
+	GPIO_SetBits(GPIOA, GPIO_Pin_5);																							//Latch pin high
+	DELAY_Us(10);
+	GPIO_ResetBits(GPIOA, GPIO_Pin_5);																						//Latch pin low
+} 
+
+/*void shiftOut(uint8_t SR1, uint8_t SR2)
+{
+	volatile uint8_t i;
+	GPIO_ResetBits(GPIOA, GPIO_Pin_5); // Latch LOW
+
+	// ? First send SR2 (last register)
+	for (i = 0; i < 8; i++)  
+	{	
+		uint8_t bitVal = (SR2 & (1 << (7 - i))) ? 1 : 0;
+		set_GPIO_bit(GPIOA, GPIO_Pin_4, bitVal);
+		
+		GPIO_SetBits(GPIOA, GPIO_Pin_6); // Clock HIGH
+		DELAY_Us(3);
+		GPIO_ResetBits(GPIOA, GPIO_Pin_6); // Clock LOW
+		DELAY_Us(3);
+	}
+
+	// ? Then send SR1 (first register in chain)
+	for (i = 0; i < 8; i++)  
+	{	
+		uint8_t bitVal = (SR1 & (1 << (7 - i))) ? 1 : 0;
+		set_GPIO_bit(GPIOA, GPIO_Pin_4, bitVal);
+		
+		GPIO_SetBits(GPIOA, GPIO_Pin_6); // Clock HIGH
+		DELAY_Us(3);
+		GPIO_ResetBits(GPIOA, GPIO_Pin_6); // Clock LOW
+		DELAY_Us(3);
+	}
+
+	GPIO_SetBits(GPIOA, GPIO_Pin_5); // Latch HIGH
+	DELAY_Us(1);
+	GPIO_ResetBits(GPIOA, GPIO_Pin_5); // Latch LOW
+}
+*/
+
+
+/***************************************************Check LDR status******************************************************/
+bool check_LDR(uint8_t start, uint8_t end) 
+	{
+  bool status = false;
+  volatile uint8_t i;
+  for (i = start; i <= end; i++) 
+	{
+    if (start < 15)  																														// Multiplexer selection
+    {
+      set_GPIO_bit(GPIOB, GPIO_Pin_1, 0);																				// Enable LDR1-LDR4 mux
+    }	
+		else if (start > 15 && start < 30)
+		{
+      set_GPIO_bit(GPIOB, GPIO_Pin_1, 1);  																			// Enable LDR5-LDR20 mux
+    }
+    set_mux(i);
+    LDR[start] = remove_noise(get_adc_value(ADC_Channel_7));										// Read LDR ADC 
+	}
+  for (i = start; i < end; i++) 
+	{
+    if ((LDR_up_lim > LDR[i]) && (LDR[i] > LDR_low_lim) && (LDR_up_lim > LDR[i + 1]) && (LDR[i + 1] > LDR_low_lim)) 
+		{
+      status = true;
+    } 
+		else 
+			{
+				status = false;
+				return status;
+			}
+  }
+  return status;
+}
+	
+/***************************************************Set multiplexer select lines******************************************************/	
+void set_mux(uint8_t sel_line) 
+{
+  set_GPIO_bit(GPIOA, GPIO_Pin_10, (sel_line % 2));												// Select line S0
+  sel_line = sel_line >> 1;
+  set_GPIO_bit(GPIOA, GPIO_Pin_8, (sel_line % 2));												// Select line S1
+  sel_line = sel_line >> 1;
+  set_GPIO_bit(GPIOA, GPIO_Pin_1, (sel_line % 2));												// Select line S2
+  sel_line = sel_line >> 1;
+  set_GPIO_bit(GPIOA, GPIO_Pin_0, (sel_line % 2));												// Select line S3
+}
+
+void set_GPIO_bit(GPIO_TypeDef* port, u16 pin, bool val)
+{
+	if(val)
+	{
+		port->BSRR = pin;
+	}
+	else
+	{
+		port->BRR = pin;
+	}
+}
+
+/***************************************************Regulate set voltage and current******************************************************/
+void regulation(void)
+{	
+	vout_adc();
+	cs_adc();
+	volatile uint8_t duty_range = 0;
+	volatile uint16_t error = 0;
+	if(Vout > Vout_limit)
+	{
+		error = Vout - Vout_limit;
+	}
+	else if (Vout_limit > Vout)
+	{
+		error = Vout_limit - Vout;
+	}
+	if(((Vout > regulation_up_lim) || (cs > cs_limit)) && (duty > 1))
+	{
+		 duty_range = (0.002 * error) + 1;
+		 duty -= duty_range;
+	 }
+  else if(((Vout < regulation_low_lim) || (cs < cs_limit)) && (duty < max_duty))
+	{
+			duty_range = (0.002 * error) + 1;
+			duty += duty_range;
+	}
+	if(duty > max_duty)
+	{
+		 duty = max_duty;
+	}
+	print_1 = error;
+	print_2 = duty_range;
+	WRITE_REG(TIM1->CCR1, duty);
+}
+
+void protections(void)
+{		
+/*****************************************Input Voltage******************************************/
+	Vin = get_adc_value(ADC_Channel_4);																				//ADC channel 4, Pin 1, Port A, pin 11
+	Vin = remove_noise(Vin);
+		
+/**************************************Ambient Temperature***************************************/
+	set_GPIO_bit(GPIOB, GPIO_Pin_1, 1);																				// Enable MUX IC 
+	set_mux(0xFF);																														// Set MUX Pin 
+	amb_temp = remove_noise(get_adc_value(ADC_Channel_7));										// Read ADC
+	
+/**************************************MOSFET Temperature***************************************/
+	set_GPIO_bit(GPIOB, GPIO_Pin_1, 0);																				// Enable MUX IC 
+	set_mux(0xFF);																														// Set MUX Pin 
+	mos_temp = remove_noise(get_adc_value(ADC_Channel_7));										// Read ADC
+	
+	/*if((Vin > ovlo) || (Vin < uvlo) || (amb_temp > amb_limit) || (mos_temp > mos_limit))	// Check for Faults
+	{
+ 	fault_flag = 1;
+	softstart_flag = 0;
+	duty = 0;
+	WRITE_REG(TIM1->CCR1, duty);
+  }*/
+} 
+
+void short_circuit(void)
+{
+	if(cs > SCD_limit)	       			// Short circuit protection
+	{
+		duty = 0;
+		WRITE_REG(TIM1->CCR1, duty);
+		softstart_flag = 0;
+		DELAY_Ms(500);
+	}
+}
+
+s32 main(void)
+{
+	SystemInit(SYSTEMCLK_HSI_48MHz);	
+  DELAY_Init();
+  GPIO_init();											//Initialise GPIO with its clock
+	//disable_unused_GPIOs();          // Disable everything except shiftOut GPIOs
+	tim1_init();											//Initialise switching 00000000
+	TIM_Cmd(TIM1, ENABLE);						//Enable Switching MOS PWM timer 
+	UART1_NVIC_Init(9600);            //UART1 Initialise And Interrupt With Baud Rate 9600
+	//EXTIX_Init();										//Initialise short circuit interrupt
+	DELAY_Ms(100);
+	shiftOut(0x01, 0x00);
+	regulation_up_lim=(Vout_limit + vout_tolerance);
+	regulation_low_lim=(Vout_limit - vout_tolerance);
+	softstart();											//Softstart to prevent inrush current
+	DELAY_Ms(10);
+	while(1)
+	{
+		if((fault_flag == 1) || (softstart_flag == 0))
+		{
+ 			while(fault_flag)
+			{
+				
+			}
+			softstart();
+			fault_flag = 0;
+		}
+   	else if(softstart_flag == 1)
+		 {
+			regulation();
+			short_circuit();
+			check_LDR(0, 31);
+	   }		 
+	}
+}

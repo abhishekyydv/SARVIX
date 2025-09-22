@@ -103,22 +103,53 @@ navWrapper.add(navBar);
 
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
         topPanel.setBackground(BG_COLOR);
-        topPanel.add(new JLabel("Project Name:"));
+        topPanel.add(new JLabel("<html>"
+                +"<span style='font-size: 15px;'>"
+                +"<b>Project Name:</b>"
+                + "</html>"));
         projectNameField = new JTextField(isEditMode ? existingName : "", 25);
+        new TextPrompt("ATHER", projectNameField);
+
         if (isEditMode) projectNameField.setEnabled(false);
         topPanel.add(projectNameField);
 
-        topPanel.add(new JLabel("βVALUE:"));
+        topPanel.add(new JLabel("<html>"
+                +"<span style='font-size: 15px;'>"
+                +"<b>β Value:</b>"
+                + "</html>"));
 betaField = new JTextField(8);
+new TextPrompt("2", betaField);
 topPanel.add(betaField);
 
-        JButton addTabButton = new JButton("➕ Add Tab");
-        addTabButton.setToolTipText("Click to add a new tab");
+        JButton addTabButton = new JButton("➕ Add Lamp");
+        addTabButton.setToolTipText("Click to add a new Lamp");
         styleActionButton(addTabButton);
         topPanel.add(addTabButton);
+        
+        //JLabel instruction = new JLabel("This is a label");
+        //instruction.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        // Create wrapper panel for the label
+JPanel instructionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 0)); // Align right
+instructionPanel.setOpaque(false); // Keep background consistent
+
+JLabel instruction = new JLabel("<html>"
+    + "<span style='font-size: 10px; font-style: italic;'>"
+    + "• Enter the lamp type in the <b>Lamp Name</b> field (e.g., Head Lamp, Tail Lamp).<br>"
+    + "• Under each lamp tab, specify the lamp functions (e.g., High Beam, Low Beam, Turn Indicator)."
+    + "</span>"
+    + "</html>");
+
+instructionPanel.add(instruction);
+
+// Now add the instructionPanel to navWrapper
+
+
+
 
         navWrapper.add(navBar);
         navWrapper.add(topPanel);
+        navWrapper.add(instructionPanel);
+        //navWrapper.add(instruction);
         add(navWrapper, BorderLayout.NORTH);
 
         // CONFIG PANEL
@@ -229,7 +260,7 @@ for (Component comp : configPanel.getComponents()) {
 
         String tabName = tabNameField.getText().trim();
         if (tabName.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Tab name cannot be empty.");
+                JOptionPane.showMessageDialog(this, "Lamp name cannot be empty.");
                 return;
             }
 
@@ -264,7 +295,7 @@ for (Component comp : configPanel.getComponents()) {
             
             String betaValue = betaField.getText().trim();
 if (betaValue.isEmpty()) {
-    JOptionPane.showMessageDialog(this, "Please enter βVALUE.");
+    JOptionPane.showMessageDialog(this, "Please enter β Value.");
     return;
 }
 
@@ -284,20 +315,36 @@ if (betaValue.isEmpty()) {
 
     private JPanel createTabConfigurator(int index) {
     JPanel cardPanel = new JPanel(new BorderLayout(10, 10));
+    JPanel instructionPanel2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 0)); // Align right
+instructionPanel2.setOpaque(false); // Keep background consistent
+
+JLabel instruction2 = new JLabel("<html>"
+    + "<span style='font-size: 10px; font-style: italic;'>"
+    + "• Each lamp function must have a unique index within the project.<br>"
+    + "</span>"
+    + "</html>");
+
+instructionPanel2.add(instruction2);
+    
     cardPanel.setBackground(CARD_COLOR);
     cardPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(200, 200, 200)),
             BorderFactory.createEmptyBorder(15, 20, 15, 20)
     ));
+    
+
 
     // Top section: Tab Name + ❌ Delete + 📄 Duplicate
     JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
     top.setOpaque(false);
 
-    JLabel tabLabel = new JLabel("Tab Name:");
+    JLabel tabLabel = new JLabel("<html>"
+            +"<b>Lamp Name:<b>"
+    +"</html>");
     JTextField tabNameField = new JTextField(20);
+    new TextPrompt("Head Lamp", tabNameField);
     JButton deleteBtn = new JButton("❌");
-    deleteBtn.setToolTipText("Delete this Tab");
+    deleteBtn.setToolTipText("Delete this Lamp");
     JButton duplicateBtn = new JButton("📄");
 
     styleDeleteButton(deleteBtn);
@@ -318,7 +365,7 @@ if (betaValue.isEmpty()) {
         }
 
         if (realTabCount >= 6) {
-            JOptionPane.showMessageDialog(this, "Maximum 6 tabs allowed.");
+            JOptionPane.showMessageDialog(this, "Maximum 6 Lamps allowed.");
             return;
         }
 
@@ -335,6 +382,7 @@ if (betaValue.isEmpty()) {
     top.add(duplicateBtn);
 
     cardPanel.add(top, BorderLayout.NORTH);
+    cardPanel.add(instructionPanel2, BorderLayout.WEST);
 
     // Center label area
     JPanel labelListPanel = new JPanel();
@@ -342,8 +390,8 @@ if (betaValue.isEmpty()) {
     labelListPanel.setOpaque(false);
 
     // Smaller ➕ Add Label Button
-    JButton addLabelButton = new JButton("➕ Add Lamp");
-    addLabelButton.setToolTipText("Click to add a new Lamp");
+    JButton addLabelButton = new JButton("➕ Add Lamp Function");
+    addLabelButton.setToolTipText("Click to add a new Lamp function");
     addLabelButton.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 13));
     addLabelButton.setBackground(new Color(0xE3F2FD));
     addLabelButton.setForeground(Color.BLACK);
@@ -357,7 +405,7 @@ if (betaValue.isEmpty()) {
     .count();
 
 if (labelCount >= 6) {
-    JOptionPane.showMessageDialog(this, "Only 6 Lamps allowed per tab.");
+    JOptionPane.showMessageDialog(this, "Only 6 lamp functions allowed per tab.");
     return;
 }
 
@@ -423,18 +471,23 @@ if (labelCount >= 6) {
 
     labelNameField = new JTextField(14);
     labelNameField.setPreferredSize(new Dimension(150, 25));
+    new TextPrompt("High Beam", labelNameField);
+
 
     Integer[] indices = new Integer[20];
     for (int i = 0; i < 20; i++) indices[i] = i + 1;
     indexDropdown = new JComboBox<>(indices);
     indexDropdown.setPreferredSize(new Dimension(80, 25));
-    indexDropdown.setToolTipText("Select an unique index value for each Lamp");
+    indexDropdown.setToolTipText("Select an unique index value for each Lamp function");
+    
 
     startIndexField = new JTextField(3);
     startIndexField.setPreferredSize(new Dimension(50, 25));
+    new TextPrompt("1", startIndexField);
 
     endIndexField = new JTextField(3);
     endIndexField.setPreferredSize(new Dimension(50, 25));
+    new TextPrompt("5", endIndexField);
 
     JButton configBtn = new JButton("⚙️");
     configBtn.setPreferredSize(new Dimension(60, 30));
@@ -443,7 +496,7 @@ if (labelCount >= 6) {
 
     JButton deleteBtn = new JButton("❌");
     deleteBtn.setPreferredSize(new Dimension(60, 30));
-    deleteBtn.setToolTipText("Delete this Lamp");
+    deleteBtn.setToolTipText("Delete this Lamp function");
     styleDeleteButton(deleteBtn);
 
     configBtn.addActionListener(e -> {
@@ -467,7 +520,7 @@ if (labelCount >= 6) {
     gbc.gridy = 0;
 
     gbc.gridx = 0;
-    add(new JLabel("Lamp Name:"), gbc);
+    add(new JLabel("Lamp Function Name:"), gbc);
 
     gbc.gridx = 1;
     add(new JLabel("Index:"), gbc);

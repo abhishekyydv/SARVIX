@@ -11,18 +11,36 @@ public class MainUI extends JFrame {
     private ButtonGroup projectGroup;
     private Map<JRadioButton, String> radioMap;
     private JPanel projectPanel;
+    private long lastShortcutTime = 0;
 
     //  Cool Color Palette
-    //private static final Color BG_COLOR     = new Color(11, 49, 56);        // Dark Teal / Deep Cyan
+    //private static final Color BG_COLOR     = new Color(11, 49, 56);          // Dark Teal / Deep Cyan
     private static final Color BG_COLOR     = new Color(12, 22, 24); 
-    private static final Color CARD_BG     = new Color(221, 45, 74); 
-    //private static final Color CARD_BG      = new Color(14, 138, 162);      // Medium Cyan / Teal Blue
-    private static final Color HOVER        = new Color(180, 197, 228);     // Light Periwinkle / Soft Blue
-    private static final Color TEXT_COLOR   = new Color(46, 46, 58);        // Charcoal / Dark Slate
-    private static final Color TEXT_COLOR2  = new Color(242, 244, 243);     // Off-White / Light Gray
+    private static final Color CARD_BG     = new Color  (25,50,60);             // (11,37,69); //(141, 169, 196) 
+    //private static final Color CARD_BG      = new Color(14, 138, 162);        // Medium Cyan / Teal Blue
+    private static final Color HOVER        = new Color(180, 197, 228);         // Light Periwinkle / Soft Blue
+    private static final Color TEXT_COLOR   = new Color(46, 46, 58);            // Charcoal / Dark Slate
+    private static final Color TEXT_COLOR2  = new Color(242, 244, 243);         // Off-White / Light Gray
 
 
     public MainUI() {
+       KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
+    if (e.getID() == KeyEvent.KEY_PRESSED &&
+        e.isControlDown() && e.isShiftDown() &&
+        e.getKeyCode() == KeyEvent.VK_B) {
+
+        long now = System.currentTimeMillis();
+        if (now - lastShortcutTime > 1000) { // 1 second delay
+            lastShortcutTime = now;
+
+            SwingUtilities.invokeLater(() -> {
+                new EasterEggFrame().setVisible(true);
+            });
+        }
+    }
+    return false;
+});
+
         // Global font style
         UIManager.put("Label.font", new Font("Times New Roman", Font.PLAIN, 16));
         UIManager.put("Button.font", new Font("Times New Roman", Font.BOLD, 16));
@@ -30,7 +48,23 @@ public class MainUI extends JFrame {
 
         setTitle("Beam Infotech JIG");
         setSize(1600, 950);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+addWindowListener(new WindowAdapter() {
+    @Override
+    public void windowClosing(WindowEvent e) {
+        int result = JOptionPane.showConfirmDialog(
+            MainUI.this,
+            "Are you sure you want to exit the application?",
+            "Exit Confirmation",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (result == JOptionPane.YES_OPTION) {
+            System.exit(0);  // ⛔ Force quit all processes, loops, threads
+        }
+    }
+});
+
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         getContentPane().setBackground(BG_COLOR);
@@ -56,7 +90,7 @@ public class MainUI extends JFrame {
         topBar.add(refreshButton, BorderLayout.WEST);
         topBar.add(heading, BorderLayout.CENTER);
         topBar.add(settingsButton, BorderLayout.EAST);
-        add(topBar, BorderLayout.NORTH);
+        add(topBar, BorderLayout.NORTH);  
 
         // 📋 Project Panel
         projectPanel = new JPanel();
@@ -88,7 +122,7 @@ nextButton.addActionListener(e -> openSelectedProject());
 bottomPanel.add(nextButton, BorderLayout.EAST);
 
 // Footer Label (Centered)
-JLabel footerLabel = new JLabel("© Product of Beam Infotech | Made by XYZ", JLabel.CENTER);
+JLabel footerLabel = new JLabel("© Product of Beam Infotech | Made by R&D Team", JLabel.CENTER);
 footerLabel.setFont(new Font("Monospaced", Font.BOLD, 13));
 footerLabel.setForeground(new Color(100, 100, 100)); // Gray color for the footer text
 
@@ -119,7 +153,6 @@ add(bottomPanel, BorderLayout.SOUTH);
             public void mouseEntered(MouseEvent e) {
                 button.setForeground(HOVER);
             }
-
             public void mouseExited(MouseEvent e) {
                 button.setForeground(TEXT_COLOR2);
             }

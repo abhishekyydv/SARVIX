@@ -4,8 +4,8 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 public class Main {
-    private static MainUI instance;       // reference to your main UI
-    private static final int PORT = 33333; // unique port for single instance
+    private static MainUI instance;         // reference to your main UI
+    private static final int PORT = 33333;  // unique port for single instance
     
 
     public static void main(String[] args) {

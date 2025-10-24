@@ -1,15 +1,13 @@
-import javax.swing.*;                                // GUI components like JFrame, JPanel, JButton, etc.
-import org.json.JSONArray;                           // For working with JSON arrays
-import org.json.JSONObject;                          // For working with JSON objects
-import java.awt.*;                                   // GUI drawing utilities (Color, Graphics, Layouts)
-import java.util.*;                                  // Utility classes like ArrayList, HashMap, etc.
-import java.io.File;                                 // File handling (read/write files)
-import java.util.Iterator;                           // Iterator for looping through collections
-import com.fazecast.jSerialComm.SerialPort;          // Serial communication library (COM/USB ports)
-import javax.swing.event.ChangeEvent;                // Event class for slider changes
-import javax.swing.event.ChangeListener;             // Listener interface for handling slider change events
-
-
+import javax.swing.*;                                               // GUI components like JFrame, JPanel, JButton, etc.
+import org.json.JSONArray;                                          // For working with JSON arrays
+import org.json.JSONObject;                                         // For working with JSON objects
+import java.awt.*;                                                  // GUI drawing utilities (Color, Graphics, Layouts)
+import java.util.*;                                                 // Utility classes like ArrayList, HashMap, etc.
+import java.io.File;                                                // File handling (read/write files)
+import java.util.Iterator;                                          // Iterator for looping through collections
+import com.fazecast.jSerialComm.SerialPort;                         // Serial communication library (COM/USB ports)
+import javax.swing.event.ChangeEvent;                               // Event class for slider changes
+import javax.swing.event.ChangeListener;                            // Listener interface for handling slider change events
 
 public class UserProjectUI extends JPanel {                         // Main UI panel for the user project interface
 
@@ -24,7 +22,7 @@ public class UserProjectUI extends JPanel {                         // Main UI p
     private JLabel temperatureLabel;                                // Displays system or environment temperature
     private JLabel temperatureLabel1;                               // Additional temperature display (maybe for second sensor)
     
-    private boolean handshakeDone = false;   // Track handshake status
+    private boolean handshakeDone = false;                          // Track handshake status
     
     private javax.swing.Timer usbCheckTimer;                        // Timer to periodically check for USB device connection
     private String lastDetectedPort = "";                           // Stores the last detected serial port
@@ -54,10 +52,10 @@ public class UserProjectUI extends JPanel {                         // Main UI p
         new HashMap<>();
     private Map<Integer, JTextField> ldrFieldMap =                  // Map of tab index to LDR input fields
         new HashMap<>();
-    private Map<Integer, JTextField> falanaFieldMap =               // Map of tab index to custom field "falana"
-        new HashMap<>();
-    private Map<Integer, JTextField> thikanaFieldMap =              // Map of tab index to custom field "thikana"
-        new HashMap<>();
+  //  private Map<Integer, JTextField> falanaFieldMap =               // Map of tab index to custom field "falana"
+   //new HashMap<>();
+  //  private Map<Integer, JTextField> thikanaFieldMap =              // Map of tab index to custom field "thikana"
+ //       new HashMap<>();
 
     private Map<Integer, JLabel> voltageStatusMap =                 // Map of tab index to voltage status labels
         new HashMap<>();
@@ -65,10 +63,10 @@ public class UserProjectUI extends JPanel {                         // Main UI p
         new HashMap<>();
     private Map<Integer, JLabel> ldrStatusMap =                     // Map of tab index to LDR status labels
         new HashMap<>();
-    private Map<Integer, JLabel> falanaStatusMap =                  // Map of tab index to custom "falana" status labels
-        new HashMap<>();
-    private Map<Integer, JLabel> thikanaStatusMap =                 // Map of tab index to custom "thikana" status labels
-        new HashMap<>();
+  //  private Map<Integer, JLabel> falanaStatusMap =                  // Map of tab index to custom "falana" status labels
+  //      new HashMap<>();
+  //  private Map<Integer, JLabel> thikanaStatusMap =                 // Map of tab index to custom "thikana" status labels
+  //      new HashMap<>();
 
     private Map<Integer, Integer> passedMap = new HashMap<>();      // Map of tab index to pass count
     private Map<Integer, Integer> failedMap = new HashMap<>();      // Map of tab index to fail count
@@ -215,14 +213,14 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
                         ldrFieldMap.put(index, valueField);                                // Map LDR text field
                         ldrStatusMap.put(index, statusLabel);                              // Map LDR status label
                     }
-                    case "Falana" -> {
-                        falanaFieldMap.put(index, valueField);                             // Map Falana text field
-                       falanaStatusMap.put(index, statusLabel);                           // Map Falana status label
-                    }
-                    case "Thikana" -> {
-                        thikanaFieldMap.put(index, valueField);                            // Map Thikana text field
-                        thikanaStatusMap.put(index, statusLabel);                          // Map Thikana status label
-                    }
+                  //  case "Falana" -> {
+                  //      falanaFieldMap.put(index, valueField);                             // Map Falana text field
+                  //     falanaStatusMap.put(index, statusLabel);                           // Map Falana status label
+                  //  }
+                 //   case "Thikana" -> {
+                  //      thikanaFieldMap.put(index, valueField);                            // Map Thikana text field
+                  //      thikanaStatusMap.put(index, statusLabel);                          // Map Thikana status label
+                 //   }
                 }
 
                 gbc.gridx = 0;                                                             // Reset column index for next row
@@ -305,6 +303,10 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
 
     userRow.add(usernameField);                                                           // Add username input field to user row
     userRow.add(enterBtn);                                                                // Add Enter button to user row
+    // Make Enter key trigger the button
+usernameField.addActionListener(e -> enterBtn.doClick());
+SwingUtilities.invokeLater(() -> usernameField.requestFocusInWindow());
+
 
     leftPanel.add(userRow, gbc);                                                          // Add user row to left panel using gbc constraints
 
@@ -406,6 +408,8 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
     qrRow.add(qrLabel);                                                              // Add QR label to QR row
     qrRow.add(qrField);                                                              // Add QR text field to QR row
 
+    qrField.addActionListener(e -> startBtn.doClick());
+    
     rightPanel.add(qrRow, gbcRight);                                                // Add QR row to right panel
 
     // 2️⃣ Ambient Temp
@@ -416,9 +420,9 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
     rightPanel.add(temperatureLabel, gbcRight);                                    // Add ambient temp label to right panel
 
     // 3️⃣ MOSFET Temp
-    gbcRight.gridy++;                                                                // Next grid row
+    gbcRight.gridy++;                                                              // Next grid row
     temperatureLabel1 = new JLabel(" MOSFET Temp: -- °C");                         // Create MOSFET temperature label
-    temperatureLabel1.setFont(new Font("Times New Roman", Font.BOLD, 14));          // Set font for MOSFET temp label
+    temperatureLabel1.setFont(new Font("Times New Roman", Font.BOLD, 14));         // Set font for MOSFET temp label
     temperatureLabel1.setForeground(new Color(233, 30, 99));                       // Set text color (pink/red)
     rightPanel.add(temperatureLabel1, gbcRight);                                   // Add MOSFET temp label to right panel
 
@@ -426,14 +430,19 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
 
     // Add action listener for Enter button
     enterBtn.addActionListener(e -> {
-        String name = usernameField.getText().trim();                              // Get trimmed username input
-        if (!name.isEmpty()) {                                                      // If username is not empty
-            currentUsername = name;                                                 // Update currentUsername variable
-            currentUserLabel.setText("Current User: " + currentUsername);          // Update label to show current user
-        } else {
-            JOptionPane.showMessageDialog(bottomPanel, "Please enter a username."); // Show error message if empty
-        }
-    });
+    String name = usernameField.getText().trim();
+    if (!name.isEmpty()) {
+        currentUsername = name;
+        currentUserLabel.setText("Current User: " + currentUsername);
+        
+        // 👉 Shift focus to QR Code field
+        qrField.requestFocusInWindow();
+
+    } else {
+        JOptionPane.showMessageDialog(bottomPanel, "Please enter a username.");
+    }
+});
+
 
     // Add action listener for port dropdown selection
     portDropdown.addActionListener(e -> {
@@ -444,7 +453,10 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
             usbLabel.setForeground(new Color(56, 142, 60));                        // Change USB label color to green (connected)
         }
     });
-
+    
+   /***************************************************************************************************************************************************************************************************************
+    ******************************************************************************* Logic Part Begins Here ********************************************************************************************************
+    **************************************************************************************************************************************************************************************************************/
     // Add action listener for Start button
     startBtn.addActionListener(e -> {
         totalPassed = 0;                                                           // Reset total passed count
@@ -476,12 +488,15 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
 
         currentIndex = 1;                                                        // Reset current index to 1
         sendNextLabelToMCU();                                                    // Start testing process by sending label to MCU
+        // ✅ After test starts, shift focus back to QR field for next scan
+SwingUtilities.invokeLater(() -> qrField.requestFocusInWindow());
+
     });
 
     return bottomPanel;                                                            // Return the constructed bottom panel
 }
 
-    private void startUSBDetectionTimer() {
+private void startUSBDetectionTimer() {
     usbCheckTimer = new javax.swing.Timer(1500, e -> {
         SerialPort[] ports = SerialPort.getCommPorts();
         detectedUSBPorts.clear();
@@ -494,78 +509,69 @@ private JPanel createTabPanelWithLabels(JSONArray labelsArray, int tabIndex) {  
         }
 
         SwingUtilities.invokeLater(() -> {
-    if (detectedUSBPorts.isEmpty()) {
-    usbLabel.setText("USB: Not Connected");
-    usbLabel.setForeground(Color.RED);
-    selectedPort = null;
-    handshakeDone = false;  // Reset handshake on disconnect
-    portDropdown.setVisible(false);
-    portModel.removeAllElements();
-}
-else if (detectedUSBPorts.size() == 1) {
-        SerialPort onlyPort = detectedUSBPorts.get(0);
+            // Check if previously connected device is still there
+            if (selectedPort != null) {
+                boolean stillConnected = detectedUSBPorts.stream()
+                        .anyMatch(p -> p.getSystemPortName().equals(selectedPort.getSystemPortName()));
+                if (stillConnected) {
+                    usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
+                    usbLabel.setForeground(new Color(56, 142, 60));
+                    return; // Stay connected
+                } else {
+                    System.out.println("Previous device disconnected.");
+                    selectedPort = null;
+                    handshakeDone = false;
+                    usbLabel.setText("USB: Not Connected");
+                    usbLabel.setForeground(Color.RED);
+                }
+            }
 
-        // If selectedPort is different, update it
-        if (selectedPort == null || !selectedPort.getSystemPortName().equals(onlyPort.getSystemPortName())) {
-    selectedPort = onlyPort;
-    usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
-    usbLabel.setForeground(new Color(56, 142, 60));
+            // No devices found
+            if (detectedUSBPorts.isEmpty()) {
+                usbLabel.setText("USB: Not Connected");
+                usbLabel.setForeground(Color.RED);
+                portDropdown.setVisible(false);
+                portModel.removeAllElements();
+                selectedPort = null;
+                handshakeDone = false;
+                return;
+            }
 
-    // Reset handshake flag on new USB connection attempt
-    handshakeDone = false;
-}
+            // Try handshake with all detected devices sequentially
+            if (!handshakeDone) {
+                for (SerialPort port : detectedUSBPorts) {
+                    selectedPort = port;
+                    boolean success = performHandshakeWithMCU();
+                    if (success) {
+                        handshakeDone = true;
+                        usbLabel.setText("USB Handshake Successful: " + selectedPort.getSystemPortName());
+                        usbLabel.setForeground(new Color(56, 142, 60));
+                        portDropdown.setVisible(false);
+                        portModel.removeAllElements();
+                        break;
+                    } else {
+                        System.out.println("Handshake failed with " + port.getSystemPortName());
+                        selectedPort = null;
+                    }
+                }
 
-// If USB connected and handshake NOT done yet, do handshake
-if (selectedPort != null && !handshakeDone) {
-    boolean handshakeSuccess = performHandshakeWithMCU();
-    if (handshakeSuccess) {
-        handshakeDone = true;
-        usbLabel.setText("USB Handshake Successful: " + selectedPort.getSystemPortName());
-        usbLabel.setForeground(new Color(56, 142, 60));
-    } else {
-        handshakeDone = false;
-        usbLabel.setText("USB Handshake Failed");
-        usbLabel.setForeground(Color.RED);
-        selectedPort = null;  // Reset port if handshake failed
-    }
-}
+                if (!handshakeDone) {
+                    usbLabel.setText("USB Handshake Failed");
+                    usbLabel.setForeground(Color.RED);
+                    portDropdown.setVisible(false);
+                    portModel.removeAllElements();
+                }
+            }
 
-
-        portDropdown.setVisible(false);
-        portModel.removeAllElements();
-    } else {
-        // Multiple ports detected
-        usbLabel.setText("Multiple USB ports detected:");
-        usbLabel.setForeground(Color.ORANGE);
-
-        // Save current selection string (to restore it)
-        String currentSelection = (String) portDropdown.getSelectedItem();
-
-        // Repopulate dropdown **only if the port list changed**
-        portModel.removeAllElements();
-        for (SerialPort port : detectedUSBPorts) {
-            portModel.addElement(port.getSystemPortName() + " - " + port.getDescriptivePortName());
-        }
-
-        portDropdown.setVisible(true);
-
-        // Try to preserve selection
-        if (currentSelection != null) {
-            portDropdown.setSelectedItem(currentSelection);
-        }
-
-        // Update selectedPort from dropdown (if nothing was selected before)
-        if (selectedPort == null || !detectedUSBPorts.stream().anyMatch(p -> p.getSystemPortName().equals(selectedPort.getSystemPortName()))) {
-            // Auto select first if previously selected port is gone
-            selectedPort = detectedUSBPorts.get(0);
-            portDropdown.setSelectedIndex(0);
-            usbLabel.setText("USB Connected: " + selectedPort.getSystemPortName());
-            usbLabel.setForeground(new Color(56, 142, 60));
-        }
-    }
-});
-
-
+            // Update GUI for multiple ports
+            if (detectedUSBPorts.size() > 1) {
+                portDropdown.setVisible(true);
+                portModel.removeAllElements();
+                for (SerialPort port : detectedUSBPorts) {
+                    portModel.addElement(port.getSystemPortName() + " - " + port.getDescriptivePortName());
+                }
+            }
+        });
     });
 
     usbCheckTimer.start();
@@ -586,8 +592,6 @@ private void promptUserToSelectPort() {
         portOptions[0]
     );
 
-    // Don't reset portSelectionShown here. It stays true until timer restarts.
-
     if (selectedValue != null) {
         for (SerialPort port : detectedUSBPorts) {
             if (selectedValue.startsWith(port.getSystemPortName())) {
@@ -598,12 +602,12 @@ private void promptUserToSelectPort() {
             }
         }
     } else {
-        // User cancelled dialog - you may want to clear selection or handle this case
         selectedPort = null;
         usbLabel.setText("USB: Not Connected");
         usbLabel.setForeground(Color.RED);
     }
 }
+
 
 private boolean performHandshakeWithMCU() {
     if (selectedPort == null || !selectedPort.openPort()) {
@@ -625,7 +629,6 @@ private boolean performHandshakeWithMCU() {
         long startTime = System.currentTimeMillis();
         byte[] buffer = new byte[1];
 
-        // Wait up to 2 seconds for '*' response
         while (System.currentTimeMillis() - startTime < 2000) {
             if (selectedPort.bytesAvailable() > 0) {
                 int read = selectedPort.readBytes(buffer, 1);
@@ -634,7 +637,7 @@ private boolean performHandshakeWithMCU() {
                     return true;
                 }
             }
-            Thread.sleep(100);  // Small delay between checks
+            Thread.sleep(100);
         }
 
         System.out.println("Handshake failed: no response from MCU.");
@@ -653,177 +656,192 @@ private boolean performHandshakeWithMCU() {
    
  
 private void sendNextLabelToMCU() {
-    if (!handshakeDone) {
+    if (!handshakeDone) {                                                                 // If handshake is not done with MCU, warn user and exit
         JOptionPane.showMessageDialog(this, "Handshake not done. Please reconnect device.");
         return;
     }
-    JSONArray tabs = project.getJSONArray("tabs");
-    byte[] packet = new byte[16];
+
+    JSONArray tabs = project.getJSONArray("tabs");                                        // Fetch all tabs from the main project JSON
+    byte[] packet = new byte[16];                                                         // Create a byte array of size 16 to hold packet data
 
     // --- Only work with the currently selected tab ---
-    int activeTabIndex = tabbedPane.getSelectedIndex();
-    if (activeTabIndex < 0 || activeTabIndex >= tabs.length()) {
-        JOptionPane.showMessageDialog(this, "No active tab selected.");
+    int activeTabIndex = tabbedPane.getSelectedIndex();                                   // Get index of currently selected tab
+    if (activeTabIndex < 0 || activeTabIndex >= tabs.length()) {                          // Validate tab index
+        JOptionPane.showMessageDialog(this, "No active tab selected.");                   // Show error if no valid tab is selected
         return;
     }
 
-    JSONObject activeTab = tabs.getJSONObject(activeTabIndex);
-    JSONArray labels = activeTab.optJSONArray("labels");
-    if (labels == null || labels.length() == 0) {
+    JSONObject activeTab = tabs.getJSONObject(activeTabIndex);                            // Get the JSON object of the selected tab
+    JSONArray labels = activeTab.optJSONArray("labels");                                  // Get label array from selected tab
+    if (labels == null || labels.length() == 0) {                                         // If no labels found in this tab
         JOptionPane.showMessageDialog(this, "Active tab has no labels to test.");
         return;
     }
     // --------------------------------------------------
 
-    if (selectedPort == null || !selectedPort.openPort()) {
-        JOptionPane.showMessageDialog(this, "Could not open COM port.");
+    if (selectedPort == null || !selectedPort.openPort()) {                               // Check and open selected serial port
+        JOptionPane.showMessageDialog(this, "Could not open COM port.");                  // Show error if unable to open port
         return;
     }
 
-    selectedPort.setBaudRate(9600);
+    selectedPort.setBaudRate(9600);                                                       // Set baud rate for communication with MCU
     try {
-        Thread.sleep(200); // Wait for port to settle
+        Thread.sleep(200);                                                                // Delay to stabilize the port before communication
     } catch (InterruptedException e) {
-        e.printStackTrace();
+        e.printStackTrace();                                                              // Print error in case thread sleep is interrupted
     }
 
     try {
-        for (int i = 0; i < labels.length(); i++) {
-            JSONObject label = labels.getJSONObject(i);
+        for (int i = 0; i < labels.length(); i++) {                                       // Loop through all labels in the selected tab
+            JSONObject label = labels.getJSONObject(i);                                   // Get individual label JSON object
 
-            int index = label.optInt("index", -1);
-            if (evaluatedIndexes.contains(index)) continue; // Skip already processed
+            int index = label.optInt("index", -1);                                        // Get the index of this label
+            if (evaluatedIndexes.contains(index)) continue;                               // Skip label if it has already been processed
 
             try {
-                JSONObject tol = label.optJSONObject("tolerance");
-                int voltage = tol != null && tol.has("voltage(v)") ? tol.getJSONObject("voltage(v)").optInt("value", 0) : 0;
-                int current = tol != null && tol.has("current(a)") ? tol.getJSONObject("current(a)").optInt("value", 0) : 0;
-                int volTol = tol != null && tol.has("voltage(v)") ? tol.getJSONObject("voltage(v)").optInt("tolerance", 0) : 0;
-                int curTol = tol != null && tol.has("current(a)") ? tol.getJSONObject("current(a)").optInt("tolerance", 0) : 0;
-                int ldr = tol != null && tol.has("ldr") ? tol.getJSONObject("ldr").optInt("value", 0) : 0;
-                int ldrTol = tol != null && tol.has("ldr") ? tol.getJSONObject("ldr").optInt("tolerance", 0) : 0;
-                int ldrStart = label.optInt("ldrStart", 0);
-                int ldrEnd = label.optInt("ldrEnd", 0);
-                 int fTol = tol != null && tol.has("falana") ? tol.getJSONObject("falana").optInt("tolerance", 0) : 0;
-                  int tTol = tol != null && tol.has("thikana") ? tol.getJSONObject("thikana").optInt("tolerance", 0) : 0;
+                // -------------------- Fetching parameters from JSON -----------------------
+                JSONObject tol = label.optJSONObject("tolerance");                        // Get "tolerance" object from label
+
+                double voltage = tol != null && tol.has("voltage(v)") ? 
+                    tol.getJSONObject("voltage(v)").optDouble("value", 0) : 0;               // Get voltage value
+
+                double current = tol != null && tol.has("current(a)") ? 
+                    tol.getJSONObject("current(a)").optDouble("value", 0) : 0;               // Get current value
+
+                double volTol = tol != null && tol.has("voltage(v)") ? 
+                    tol.getJSONObject("voltage(v)").optDouble("tolerance", 0) : 0;           // Get voltage tolerance
+
+                double curTol = tol != null && tol.has("current(a)") ? 
+                    tol.getJSONObject("current(a)").optDouble("tolerance", 0) : 0;           // Get current tolerance
                 
-                System.out.println(voltage+" "+current+" "+volTol+" "+curTol);
+                int ldrStatus = tol != null && tol.has("ldr") ? 
+                    tol.getJSONObject("ldr").optInt("enabled", 0) : 0;                    // Get LDR status (enabled/disabled)
 
-                int voltageADC = (int) (voltage * 143.7193);
-                double vShunt = current * 0.033;
-                double voltageGain = vShunt * 11;
-                int currentADC = (int) (voltageGain * 819.2);
+                int ldrValue = tol != null && tol.has("ldr") ? 
+                    tol.getJSONObject("ldr").optInt("value", 0) : 0;                       // Get LDR Value
 
-                voltageADC = Math.max(0, Math.min(4096, voltageADC));
-                currentADC = Math.max(0, Math.min(4096, currentADC));
+                double ldrTol = tol != null && tol.has("ldr") ? 
+                    tol.getJSONObject("ldr").optDouble("tolerance", 0) : 0;                     // Get LDR tolerance
 
-                // Construct packet
-                packet[0] = '$';
-packet[1] = (byte) ((voltageADC >> 8) & 0xFF);   // 
-packet[2] = (byte) (voltageADC & 0xFF);          // 
-packet[3] = (byte) ((currentADC >> 8) & 0xFF);   // 
-packet[4] = (byte) (currentADC & 0xFF);          // 
-packet[5] = (byte) index;
-packet[6] = (byte) ldr;
-packet[7] = (byte) ldrStart;
-packet[8] = (byte) ldrEnd;
-packet[9]  = (byte) ((ldrValue >> 8) & 0xFF);
-packet[10] = (byte) (ldrValue & 0xFF);
-for (int j = 11; j < 15; j++) packet[j] = 0;
-packet[15] = '~';
+                int ldrStart = tol != null && tol.has("ldr") ? 
+                    tol.getJSONObject("ldr").optInt("start", 0) : 0;                        // Get LDR startIndex
+                
+                int ldrEnd = tol != null && tol.has("ldr") ? 
+                    tol.getJSONObject("ldr").optInt("end", 0) : 0;                          // Get LDR endIndex
 
-/*packet[7] = (byte) ldrStart;
-packet[8] = (byte) ldrEnd;
-packet[9] = (byte) ldrEnd;
-packet[10] = (byte) ldrEnd;
-for (int j = 9; j < 15; j++) packet[j] = 0;*/
+               // int fTol = tol != null && tol.has("falana") ? 
+                //    tol.getJSONObject("falana").optInt("tolerance", 0) : 0;                // Get extra parameter "falana" (if used)
 
+               // int tTol = tol != null && tol.has("thikana") ? 
+               //     tol.getJSONObject("thikana").optInt("tolerance", 0) : 0;               // Get extra parameter "thikana" (if used)
+
+                System.out.println("Voltage: "+voltage+" Current: "+current+" VolTol: "+volTol+" CurrentTol: "+curTol+" Ldr Value: "+ ldrValue+" Ldr Tol: "+ldrTol+" LDR Status: "+ldrStatus );            // Print values for debugging
+
+                // ------------------- Convert voltage/current to ADC values ----------------
+                int voltageADC = (int) (voltage * 143.7193);                              // Convert voltage to ADC value using scale factor
+                double vShunt = current * 0.033;                                           // Calculate voltage drop over shunt
+                double voltageGain = vShunt * 11;                                          // Amplify shunt voltage using gain
+                int currentADC = (int) (voltageGain * 819.2);                              // Convert amplified voltage to ADC
+
+                voltageADC = Math.max(0, Math.min(4096, voltageADC));                     // Clamp voltage ADC to range 0–4096
+                currentADC = Math.max(0, Math.min(4096, currentADC));                     // Clamp current ADC to range 0–4096
+
+                // ------------------- Construct the 16-byte packet --------------------------
+                packet[0] = '$';                                                           // Start byte
+                packet[1] = (byte) ((voltageADC >> 8) & 0xFF);                             // Voltage high byte
+                packet[2] = (byte) (voltageADC & 0xFF);                                    // Voltage low byte
+                packet[3] = (byte) ((currentADC >> 8) & 0xFF);                             // Current high byte
+                packet[4] = (byte) (currentADC & 0xFF);                                    // Current low byte
+                packet[5] = (byte) index;                                                  // Label index
+                packet[6] = (byte) ldrStatus;                                               // LDR Status
+                packet[7] = (byte) ldrStart;                                               // LDR start index
+                packet[8] = (byte) ldrEnd;                                                 // LDR end index
+                packet[9] = (byte) ((ldrValue >> 8) & 0xFF);                                               // LDR start index
+                packet[10] = (byte) (ldrValue & 0xFF);                                                 // LDR end index
+
+                for (int j = 11; j < 15; j++) packet[j] = 0;                                 // Fill remaining packet bytes with 0
+                packet[15] = '~';                                                          // End byte
+
+                // ------------------ Print the packet being sent ---------------------------
                 System.out.print("Sending packet: ");
                 for (byte b : packet) {
                     System.out.printf("0x%02X ", b);
                 }
                 System.out.println();
 
-                // Send packet
-                selectedPort.writeBytes(packet, packet.length);
-                Thread.sleep(50); // Delay before response
-                selectedPort.flushIOBuffers();
+                selectedPort.writeBytes(packet, packet.length);                            // Send packet to MCU
+                Thread.sleep(50);                                                          // Small delay after sending
+                selectedPort.flushIOBuffers();                                             // Clear serial buffers
 
-                // Read response
-                // Read response with 3-second timeout
-byte[] response = new byte[16];
-boolean startByteReceived = false;
+                // ------------------- Wait for response with timeout ------------------------
+                byte[] response = new byte[16];                                            // Response buffer
+                boolean startByteReceived = false;
+                long startTime = System.currentTimeMillis();
+                long timeout = 6000;                                                       // Set timeout to 3 seconds
 
-long startTime = System.currentTimeMillis();
-long timeout = 3000; // 3 seconds
+                while (System.currentTimeMillis() - startTime < timeout) {                 // Read until timeout
+                    byte[] startByte = new byte[1];
+                    if (selectedPort.readBytes(startByte, 1) == 1 && startByte[0] == '$') {
+                        response[0] = startByte[0];                                        // Valid start byte received
+                        startByteReceived = true;
+                        break;
+                    }
+                }
 
-while (System.currentTimeMillis() - startTime < timeout) {
-    byte[] startByte = new byte[1];
-    if (selectedPort.readBytes(startByte, 1) == 1 && startByte[0] == '$') {
-        response[0] = startByte[0];
-        startByteReceived = true;
-        break;
-    }
-}
+                if (!startByteReceived) {                                                  // If no valid start byte received
+                    JOptionPane.showMessageDialog(this, "Timeout: No response from MCU for label index " + index);
+                    SwingUtilities.invokeLater(() -> markParametersAsFail(index, "Timeout"));
+                    continue;
+                }
 
-// Check if start byte received
-if (!startByteReceived) {
-    JOptionPane.showMessageDialog(this, "Timeout: No response from MCU for label index " + index);
-    SwingUtilities.invokeLater(() -> markParametersAsFail(index, "Timeout"));
-    continue;
-}
-
-
-
+                // ------------------ Read rest of the response packet -----------------------vvvvv
                 int bytesRead = 1;
                 while (bytesRead < 16) {
-                    byte[] temp = new byte[16 - bytesRead];
+                    byte[] temp = new byte[16 - bytesRead];                                // Read remaining bytes
                     int n = selectedPort.readBytes(temp, temp.length);
                     if (n > 0) {
-                        System.arraycopy(temp, 0, response, bytesRead, n);
+                        System.arraycopy(temp, 0, response, bytesRead, n);                 // Append read bytes to response array
                         bytesRead += n;
                     }
                 }
 
-                // Validate response
+                // ------------------ Print and validate response ----------------------------
                 System.out.print("Received packet: ");
                 for (byte b : response) { System.out.printf("0x%02X ", b); }
                 System.out.println();
                 System.out.printf("Start byte: 0x%02X, End byte: 0x%02X\n", response[0], response[15]);
 
-                if (response[0] == '$' && response[15] == '~') {
-                    int respIndex = response[5] & 0xFF;
-                    if (respIndex == index) {
-    processMCUResponse(index, response);
-} else {
-    // Show popup
-    JOptionPane.showMessageDialog(this, "Index mismatch! Sent: " + index + " Received: " + respIndex);
-
-    // Mark all parameters of this label as FAIL
-    SwingUtilities.invokeLater(() -> markParametersAsFail(index, "Index Mismatch"));
-}
-
+                if (response[0] == '$' && response[15] == '~') {                            // Check packet framing
+                    int respIndex = response[5] & 0xFF;                                    // Extract index from response
+                    if (respIndex == index) {                                              // Index matches – process response
+                        processMCUResponse(index, response);                               // Pass to processor
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Index mismatch! Sent: " + index + " Received: " + respIndex);
+                        SwingUtilities.invokeLater(() -> markParametersAsFail(index, "Index Mismatch"));
+                    }
                 } else {
-                    JOptionPane.showMessageDialog(this, "Invalid response from MCU");
-                     SwingUtilities.invokeLater(() -> markParametersAsFail(index, "Invalid Response"));
-    continue;
+                    JOptionPane.showMessageDialog(this, "Invalid response from MCU");      // Invalid start or end byte
+                    SwingUtilities.invokeLater(() -> markParametersAsFail(index, "Invalid Response"));
+                    continue;
                 }
 
-                Thread.sleep(200); // small delay
-                currentIndex++;
+                Thread.sleep(200);                                                         // Small delay between packets
+                currentIndex++;                                                            // Move to next label index
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error at index " + index + ": " + ex.getMessage());
             }
         }
     } finally {
-        selectedPort.closePort();
+        selectedPort.closePort();                                                          // Ensure port is closed after process
     }
 
-    SwingUtilities.invokeLater(() ->
+    SwingUtilities.invokeLater(() ->                                                      // Show completion message after all tests
         JOptionPane.showMessageDialog(this, "All tests completed.")
     );
-    qrField.setText("");
+
+    qrField.setText("");                                                                   // Clear the QR field if used
 }
+
 
 
 
@@ -831,26 +849,26 @@ private void markParametersAsFail(int index, String reason) {
     JLabel vLabel = voltageStatusMap.get(index);
     JLabel cLabel = currentStatusMap.get(index);
     JLabel lLabel = ldrStatusMap.get(index);
-    JLabel fLabel = falanaStatusMap.get(index);
-    JLabel tLabel = thikanaStatusMap.get(index);
+   // JLabel fLabel = falanaStatusMap.get(index);
+  //  JLabel tLabel = thikanaStatusMap.get(index);
 
     if (vLabel != null) { vLabel.setText("FAIL"); vLabel.setForeground(Color.RED.darker()); }
     if (cLabel != null) { cLabel.setText("FAIL"); cLabel.setForeground(Color.RED.darker()); }
     if (lLabel != null) { lLabel.setText("FAIL"); lLabel.setForeground(Color.RED.darker()); }
-    if (fLabel != null) { fLabel.setText("FAIL"); fLabel.setForeground(Color.RED.darker()); }
-    if (tLabel != null) { tLabel.setText("FAIL"); tLabel.setForeground(Color.RED.darker()); }
+   // if (fLabel != null) { fLabel.setText("FAIL"); fLabel.setForeground(Color.RED.darker()); }
+   // if (tLabel != null) { tLabel.setText("FAIL"); tLabel.setForeground(Color.RED.darker()); }
 
     JTextField vField = voltageFieldMap.get(index);
     JTextField cField = currentFieldMap.get(index);
     JTextField lField = ldrFieldMap.get(index);
-    JTextField fField = falanaFieldMap.get(index);
-    JTextField tField = thikanaFieldMap.get(index);
+  //  JTextField fField = falanaFieldMap.get(index);
+   // JTextField tField = thikanaFieldMap.get(index);
 
     if (vField != null) vField.setText("0");
     if (cField != null) cField.setText("0");
     if (lField != null) lField.setText("0");
-    if (fField != null) fField.setText("0");
-    if (tField != null) tField.setText("0");
+  //  if (fField != null) fField.setText("0");
+   // if (tField != null) tField.setText("0");
 
     // ✅ Fetch correct names from project JSON
     JSONArray tabs = project.getJSONArray("tabs");
@@ -879,7 +897,7 @@ private void markParametersAsFail(int index, String reason) {
     ExcelLogger.logResult(
         currentUsername, currentQR,
         projectName, tabName, labelName,
-        0.0, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.0, 0.0, 0.0, 0.0,0.0,0.0,
         "FAIL", tabPassCount, tabFailCount,
         reason
     );
@@ -893,43 +911,73 @@ private void markParametersAsFail(int index, String reason) {
 
 
 private void processMCUResponse(int index, byte[] response) {
+    // Basic packet validation
     if (response.length != 16 || response[0] != '$' || response[15] != '~') {
         JOptionPane.showMessageDialog(this, "Invalid packet format from MCU");
         return;
     }
 
-   int respVoltage  = ((response[1] & 0xFF) << 8) | (response[2] & 0xFF);
+    // Extract values from response
+    int respVoltage  = ((response[1] & 0xFF) << 8) | (response[2] & 0xFF);
     int respCurrent  = ((response[3] & 0xFF) << 8) | (response[4] & 0xFF);
     int respIndex    = response[5] & 0xFF;
     int respLdr      = response[6] & 0xFF;
     int respError    = response[7] & 0xFF; 
     int respAmbTemp  = ((response[9] & 0xFF) << 8) | (response[10] & 0xFF);
     int respMosTemp  = ((response[11] & 0xFF) << 8) | (response[12] & 0xFF);  
- 
+
+    // Check index
     if (respIndex != index) {
         JOptionPane.showMessageDialog(this, "Index mismatch! Sent " + index + ", got " + respIndex);
         return;
     }
 
+    // Convert to real-world values
     double vReal = respVoltage / 143.7193;
-    //double vReal = respVoltage;
     double vShuntIn = (respCurrent / 819.2) / 11.0;
-    //double currentReal = respCurrent;
     double currentReal = vShuntIn / 0.033;
 
+    // Update UI
     SwingUtilities.invokeLater(() -> {
         displayOutputForLabel(index, vReal, currentReal, respLdr);
         temperatureLabel.setText("Ambient Temp: " + respAmbTemp + " °C");
         temperatureLabel1.setText("MOS Temp: " + respMosTemp + " °C");
     });
 
-    /*if (respError != 0) {
-     //   JOptionPane.showMessageDialog(this, "MCU reported error code: " + respError);
-     SwingUtilities.invokeLater(() -> markParametersAsFail(index, "MCU Error " + respError));
-    return;
+    // --- Error Handling ---
+    String errorMsg = decodeErrors(respError);
 
-    //}*/
+    if (!errorMsg.isEmpty()) {  // Show dialog only if a real error exists
+        SwingUtilities.invokeLater(() -> {
+            JOptionPane.showMessageDialog(this,
+                "Errors detected:\n" + errorMsg,
+                "MCU Error",
+                JOptionPane.ERROR_MESSAGE);
+        });
+    }
 }
+
+private String decodeErrors(int respError) {
+    StringBuilder sb = new StringBuilder();
+
+    if (respError == 0x01) {
+        // No error at all
+        return ""; // Return empty string so no dialog shows
+    }
+
+    // Check each error bit
+    if ((respError & 0x02) != 0) sb.append("Short Circuit\n");
+    if ((respError & 0x04) != 0) sb.append("Input Over Voltage\n");
+    if ((respError & 0x08) != 0) sb.append("Input Under Voltage\n");
+    if ((respError & 0x10) != 0) sb.append("Ambient Over Temperature\n");
+    if ((respError & 0x20) != 0) sb.append("MOSFET Over Temperature\n");
+    //if ((respError & 0x40) != 0) sb.append("Reserved (0x40)\n");
+        //if ((respError & 0x80) != 0) sb.append("Reserved (0x80)\n");
+
+    return sb.toString().trim(); // Returns empty if no relevant error bits are set
+}
+
+
 
 private void showAndCompare(int index, Map<Integer, JTextField> fieldMap, Map<Integer, JLabel> statusMap, double value, double min,double tol, String unit) {
     JTextField field = fieldMap.get(index);
@@ -958,14 +1006,7 @@ private void showAndCompare(int index, Map<Integer, JTextField> fieldMap, Map<In
     }
 }
 
-/**
- * Matches MCU response index with JSON label index and updates GUI accordingly.
- * 
- * @param index - label index sent by MCU
- * @param voltage - measured voltage value (real-world)
- * @param current - measured current value (real-world)
- * @param ldr - LDR value from MCU
- */
+
 private void displayOutputForLabel(int index, double voltage, double current, int ldr) {
     JSONArray tabs = project.getJSONArray("tabs");
 
@@ -1001,12 +1042,12 @@ private void displayOutputForLabel(int index, double voltage, double current, in
             double volTol = tolerance.optJSONObject("voltage(v)") != null ? tolerance.optJSONObject("voltage(v)").optDouble("tolerance", 0) : 0;
             double ldrMin   = tolerance.optJSONObject("ldr")     != null ? tolerance.optJSONObject("ldr").optDouble("value", 0) : 0;
             double ldrTol = tolerance.optJSONObject("ldr") != null ? tolerance.optJSONObject("ldr").optDouble("tolerance", 0) : 0;
-            double fMin = tolerance.optJSONObject("falana")  != null ? tolerance.optJSONObject("falana").optDouble("value", 0) : 0;
-            double tMin = tolerance.optJSONObject("thikana") != null ? tolerance.optJSONObject("thikana").optDouble("value", 0) : 0;
-            double fTol = tolerance.optJSONObject("falana") != null ? tolerance.optJSONObject("falana").optDouble("tolerance", 0) : 0;
-             double tTol = tolerance.optJSONObject("thikana") != null ? tolerance.optJSONObject("thikana").optDouble("tolerance", 0) : 0;
+           // double fMin = tolerance.optJSONObject("falana")  != null ? tolerance.optJSONObject("falana").optDouble("value", 0) : 0;
+           // double tMin = tolerance.optJSONObject("thikana") != null ? tolerance.optJSONObject("thikana").optDouble("value", 0) : 0;
+           // double fTol = tolerance.optJSONObject("falana") != null ? tolerance.optJSONObject("falana").optDouble("tolerance", 0) : 0;
+           //  double tTol = tolerance.optJSONObject("thikana") != null ? tolerance.optJSONObject("thikana").optDouble("tolerance", 0) : 0;
 
-            // ✅ Fetch project and tab info
+           //  Fetch project and tab info
 String projectName = project.optString("name", "Unknown Project");
 // Corrected version - use fallback to "name" if custom key not found
 String tabName = tab.optString("tabName", tab.optString("name", "Tab"));
@@ -1014,18 +1055,18 @@ String labelName = label.optString("labelName", label.optString("name", "Label")
 
 
 
-// ✅ Extract input values from tolerance
+//  Extract input values from tolerance
 double inputVoltage = vMin;
 double inputCurrent = cMin;
 double inputLDR = ldrMin;
 
-// ✅ Output values are from MCU
+//  Output values are from MCU
 double outputVoltage = voltage;
 double outputCurrent = current;
 double outputLDR = ldr;
 
-// ✅ Determine PASS/FAIL for entire label
-// ✅ Instead of reading the JLabel text:
+//  Determine PASS/FAIL for entire label
+//  Instead of reading the JLabel text:
 boolean vPass = (voltage >= vMin - (vMin * volTol / 100.0)) && (voltage <= vMin + (vMin * volTol / 100.0));
 boolean cPass = (current >= cMin - (cMin * curTol / 100.0)) && (current <= cMin + (cMin * curTol / 100.0));
 boolean lPass = (ldr >= ldrMin - (ldrMin * ldrTol / 100.0)) && (ldr <= ldrMin + (ldrMin * ldrTol / 100.0));
@@ -1034,7 +1075,7 @@ boolean lPass = (ldr >= ldrMin - (ldrMin * ldrTol / 100.0)) && (ldr <= ldrMin + 
 String status = (vPass && cPass && lPass) ? "PASS" : "FAIL";
 
 
-// ✅ Call Excel Logger
+// Call Excel Logger
 ExcelLogger.logResult(
         currentUsername, currentQR,
         projectName, tabName, labelName,
@@ -1042,23 +1083,19 @@ ExcelLogger.logResult(
         (Double.isNaN(outputVoltage) ? 0.0 : outputVoltage),
         (Double.isNaN(inputCurrent) ? 0.0 : inputCurrent),
         (Double.isNaN(outputCurrent) ? 0.0 : outputCurrent),
-        (Double.isNaN(outputLDR) ? 0.0 : outputLDR),
+        (Double.isNaN(outputLDR) ? 0.0 : outputLDR),volTol,curTol,
         status, tabPassCount, tabFailCount,
-        "Measured"   // ✅ default reason
+        "Measured"   //  default reason
 );
-
-
-
-
-            
+ 
             SwingUtilities.invokeLater(() -> {
                 // Update only the components for this index (these are the same maps you already fill in createTabPanelWithLabels)
                 showAndCompare(index, voltageFieldMap, voltageStatusMap, voltage, vMin,volTol , "V");
                 showAndCompare(index, currentFieldMap, currentStatusMap, current, cMin,curTol, "A");
                 showAndCompare(index, ldrFieldMap,     ldrStatusMap,     ldr,     ldrMin,ldrTol, " ");
                 //Replace 25.6 and 9.8 with real values if/when available
-                showAndCompare(index, falanaFieldMap,  falanaStatusMap,  25.6,    fMin,fTol, "x");
-                showAndCompare(index, thikanaFieldMap, thikanaStatusMap, 9.8,     tMin,tTol ,"y"); 
+              //  showAndCompare(index, falanaFieldMap,  falanaStatusMap,  25.6,    fMin,fTol, "x");
+              //  showAndCompare(index, thikanaFieldMap, thikanaStatusMap, 9.8,     tMin,tTol ,"y"); 
                 
                 /* ye 10 basically +-10% tolerance dikha rha hai
                 showAndCompare(index, voltageFieldMap, voltageStatusMap, voltage, vMin, 10.0, "V");
@@ -1103,10 +1140,10 @@ private void evaluateAndUpdateStatus(int index) {
     boolean vPass = "PASS".equalsIgnoreCase(voltageStatusMap.get(index).getText());
     boolean cPass = "PASS".equalsIgnoreCase(currentStatusMap.get(index).getText());
     boolean lPass = "PASS".equalsIgnoreCase(ldrStatusMap.get(index).getText());
-    boolean fPass = "PASS".equalsIgnoreCase(falanaStatusMap.get(index).getText());
-    boolean tPass = "PASS".equalsIgnoreCase(thikanaStatusMap.get(index).getText());
+   // boolean fPass = "PASS".equalsIgnoreCase(falanaStatusMap.get(index).getText());
+   // boolean tPass = "PASS".equalsIgnoreCase(thikanaStatusMap.get(index).getText());
 
-    boolean allPass = vPass && cPass && lPass && fPass && tPass;
+    boolean allPass = vPass && cPass && lPass; //&& fPass && tPass;
 
     evaluatedIndexes.add(index);
 
@@ -1151,5 +1188,4 @@ private void evaluateAndUpdateStatus(int index) {
 });
 
 }
-  
 }

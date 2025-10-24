@@ -25,7 +25,7 @@ public class ExcelLogger {                                         // Main class
                                  String tabName, String labelName, double inputVoltage,
                                  double outputVoltage,
                                  double inputCurrent, double outputCurrent,
-                                 double outputLDR,
+                                 double outputLDR,double volTol, double curTol,
                                  String status, int tabPassCount, int tabFailCount, String reason) {
 
         String baseFolder = "Results";                             // Root folder for results
@@ -110,7 +110,6 @@ yellowCell.setCellStyle(yellowStyle);
 yellowCell.setCellValue(" "); // just a colored box
 yellowLabel.setCellValue(":More than expected");
 
-
                 sheet.createRow(2);                                // Blank row (Row 2)
 
                 // ✅ Row 3: Totals
@@ -163,14 +162,17 @@ voltageCell.setCellValue(safeValue(outputVoltage));                 // Set value
 
 CellStyle voltageStyle = workbook.createCellStyle();      // Create style
 
-if (outputVoltage > inputVoltage) {                       // Output > Input → Yellow
+double voltageUpperLimit = inputVoltage * (1 + volTol / 100.0);
+double voltageLowerLimit = inputVoltage * (1 - volTol / 100.0);
+
+if (outputVoltage > voltageUpperLimit) {
     voltageStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
     voltageStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-} else if (outputVoltage < inputVoltage) {                // Output < Input → Blue
+} else if (outputVoltage < voltageLowerLimit) {
     voltageStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
     voltageStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-} 
-// else equal → leave voltageStyle without fill (no color)
+}
+// Else: within tolerance → no color
  
 
 voltageCell.setCellStyle(voltageStyle);                   // Apply style
@@ -181,13 +183,18 @@ currentCell.setCellValue(safeValue(outputCurrent));                 // Set value
 
 CellStyle currentStyle = workbook.createCellStyle();      // Create style
 
-if (outputCurrent > inputCurrent) {                       // Output > Input → Yellow
+double currentUpperLimit = inputCurrent * (1 + curTol / 100.0);
+double currentLowerLimit = inputCurrent * (1 - curTol / 100.0);
+
+if (outputCurrent > currentUpperLimit) {
     currentStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
     currentStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-} else if (outputCurrent < inputCurrent) {                // Output < Input → Blue
+} else if (outputCurrent < currentLowerLimit) {
     currentStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
     currentStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 }
+// Else: within tolerance → no color
+
 currentCell.setCellStyle(currentStyle); 
             //row.createCell(6).setCellValue(safeValue(outputCurrent));         // Current
             row.createCell(7).setCellValue(safeValue(outputLDR));             // LDR
@@ -242,7 +249,7 @@ row.createCell(9).setCellValue(efficiency);
             fos.close();
             workbook.close();                                      // Close workbook
 
-            System.out.println("✅ Styled data logged to: " + file.getAbsolutePath()); // Debug output
+            System.out.println("Styled data logged to: " + file.getAbsolutePath()); // Debug output
         } catch (Exception e) {
             e.printStackTrace();                                   // Print error
         }

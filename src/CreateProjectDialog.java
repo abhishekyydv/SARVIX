@@ -197,13 +197,7 @@ instructionPanel.add(instruction);
                         if (labelObj.has("index")) {
     labelComponent.indexDropdown.setSelectedItem(labelObj.getInt("index"));
 }
-                        if (labelObj.has("ldrStart")) {
-    labelComponent.startIndexField.setText(labelObj.getString("ldrStart"));
-}
-if (labelObj.has("ldrEnd")) {
-    labelComponent.endIndexField.setText(labelObj.getString("ldrEnd"));
-}
-
+                        
 
                         labelPanel.add(labelComponent);
                     }
@@ -459,8 +453,7 @@ if (labelCount >= 6) {
 
     public class LabelConfigPanel extends JPanel {
     JTextField labelNameField;
-    JTextField startIndexField;
-    JTextField endIndexField;
+    
     JSONObject tolerance = new JSONObject();
     JComboBox<Integer> indexDropdown;
 
@@ -481,14 +474,7 @@ if (labelCount >= 6) {
     indexDropdown.setToolTipText("Select an unique index value for each Lamp function");
     
 
-    startIndexField = new JTextField(3);
-    startIndexField.setPreferredSize(new Dimension(50, 25));
-    new TextPrompt("1", startIndexField);
-
-    endIndexField = new JTextField(3);
-    endIndexField.setPreferredSize(new Dimension(50, 25));
-    new TextPrompt("5", endIndexField);
-
+    
     JButton configBtn = new JButton("⚙️");
     configBtn.setPreferredSize(new Dimension(60, 30));
     configBtn.setToolTipText("Write Parameter Values and Tolerance");
@@ -526,15 +512,9 @@ if (labelCount >= 6) {
     add(new JLabel("Index:"), gbc);
 
     gbc.gridx = 2;
-    add(new JLabel("LDR Start:"), gbc);
-
-    gbc.gridx = 3;
-    add(new JLabel("LDR End:"), gbc);
-
-    gbc.gridx = 4;
     add(new JLabel("Configure:"), gbc);
 
-    gbc.gridx = 5;
+    gbc.gridx = 3;
     add(new JLabel("Delete:"), gbc);
 
     // Row 1 - Inputs
@@ -546,16 +526,11 @@ if (labelCount >= 6) {
     gbc.gridx = 1;
     add(indexDropdown, gbc);
 
+
     gbc.gridx = 2;
-    add(startIndexField, gbc);
-
-    gbc.gridx = 3;
-    add(endIndexField, gbc);
-
-    gbc.gridx = 4;
     add(configBtn, gbc);
 
-    gbc.gridx = 5;
+    gbc.gridx = 3;
     add(deleteBtn, gbc);
         }
 
@@ -565,9 +540,7 @@ if (labelCount >= 6) {
     obj.put("tolerance", tolerance);
     obj.put("index", (Integer) indexDropdown.getSelectedItem());
 
-    // Add LDR range values
-    obj.put("ldrStart", startIndexField.getText().trim());
-    obj.put("ldrEnd", endIndexField.getText().trim());
+   
 
     return obj;
 }

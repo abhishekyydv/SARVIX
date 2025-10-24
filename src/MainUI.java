@@ -120,6 +120,8 @@ nextButton.setEnabled(false);
 styleActionButton(nextButton);
 nextButton.addActionListener(e -> openSelectedProject());
 bottomPanel.add(nextButton, BorderLayout.EAST);
+getRootPane().setDefaultButton(nextButton);
+
 
 // Footer Label (Centered)
 JLabel footerLabel = new JLabel("© Product of Beam Infotech | Made by R&D Team", JLabel.CENTER);
@@ -294,6 +296,7 @@ add(bottomPanel, BorderLayout.SOUTH);
         userFrame.setLocationRelativeTo(this);
         userFrame.setContentPane(new UserProjectUI(selectedProject));
         userFrame.setVisible(true);
+        
     }
 
     public static void main(String[] args) {

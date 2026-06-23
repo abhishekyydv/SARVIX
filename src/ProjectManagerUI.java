@@ -1,20 +1,375 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
 import java.util.List;
 import org.json.JSONObject;
+import jakarta.mail.Session;
 
 public class ProjectManagerUI extends JFrame {
     private DefaultListModel<String> listModel;
     private JList<String> projectList;
+    private JPanel reportsPanel;
+    private JList<String> reportsProjectList;
+    private JList<String> excelList;
+    
+    private JScrollPane scrollPane;
+    private JTable previewTable;
 
     //private static final Color BG_COLOR = new Color(244, 246, 248); // Light gray
-    private static final Color BG_COLOR     = new Color(12, 22, 24);
+    private static final Color BG_COLOR  = new Color(12, 22, 24);
     private static final Color TOP_COLOR = new Color(244, 246, 248);
     private static final Color ACCENT = new Color(25, 118, 210);          // Blue
     private static final Color ACCENT_HOVER = new Color(21, 101, 192);    // Darker blue
     private static final Color TEXT_COLOR = new Color(33, 33, 33);        // Dark gray
     private static final Color BORDER_COLOR = new Color(209, 217, 230);   // Border gray
+    
+    private void showProjectsScreen()
+{
+    getContentPane().removeAll();
+
+    reportsPanel =
+            new JPanel(
+                    new BorderLayout());
+
+    reportsPanel.setBackground(BG_COLOR);
+
+    JPanel topPanel =
+            new JPanel(
+                    new BorderLayout());
+
+    topPanel.setBackground(BG_COLOR);
+
+    JButton backBtn =
+            createColoredButton(
+                    "← Back",
+                    new Color(33,150,243),
+                    new Color(21,101,192));
+
+    JLabel title =
+            new JLabel(
+                    "Sarvix Reports Center",
+                    SwingConstants.CENTER);
+
+    title.setForeground(Color.WHITE);
+
+    title.setFont(
+            new Font(
+                    "Times New Roman",
+                    Font.BOLD,
+                    25));
+
+    topPanel.add(
+            backBtn,
+            BorderLayout.WEST);
+
+    topPanel.add(
+            title,
+            BorderLayout.CENTER);
+
+    reportsPanel.add(
+            topPanel,
+            BorderLayout.NORTH);
+
+    DefaultListModel<String> model =
+            new DefaultListModel<>();
+
+    for(String project :
+            ProjectManager.getProjects())
+    {
+        model.addElement(project);
+    }
+
+    reportsProjectList =
+            new JList<>(model);
+
+    reportsProjectList.addMouseListener(
+            new MouseAdapter()
+    {
+        @Override
+        public void mouseClicked(
+                MouseEvent e)
+        {
+            if(e.getClickCount()==2)
+            {
+                loadProjectReports(
+                        reportsProjectList
+                                .getSelectedValue());
+            }
+        }
+    });
+
+    reportsPanel.add(
+            new JScrollPane(
+                    reportsProjectList),
+            BorderLayout.CENTER);
+
+    add(reportsPanel);
+
+    revalidate();
+    repaint();
+
+    backBtn.addActionListener(ev -> {
+
+        dispose();
+
+        new ProjectManagerUI();
+
+    });
+}
+    
+private void loadProjectReports(
+        String projectName)
+{
+    reportsPanel.removeAll();
+
+    JPanel topPanel =
+            new JPanel(new BorderLayout());
+
+    topPanel.setBackground(BG_COLOR);
+
+    JButton backBtn =
+            createColoredButton(
+                    "← Projects",
+                    new Color(33,150,243),
+                    new Color(21,101,192));
+
+    JLabel title =
+        new JLabel(
+                "Sarvix Reports Center",
+                SwingConstants.CENTER);
+
+title.setForeground(Color.WHITE);
+
+title.setFont(
+        new Font(
+                "Segoe UI",
+                Font.BOLD,
+                26));
+
+    title.setForeground(Color.WHITE);
+
+    title.setFont(
+            new Font(
+                    "Times New Roman",
+                    Font.BOLD,
+                    24));
+
+    topPanel.add(backBtn,
+            BorderLayout.WEST);
+
+    topPanel.add(title,
+            BorderLayout.CENTER);
+
+    reportsPanel.add(
+            topPanel,
+            BorderLayout.NORTH);
+    
+
+    DefaultListModel<String> excelModel =
+            new DefaultListModel<>();
+
+    String safeProjectName =
+            projectName.replaceAll(
+                    "[^a-zA-Z0-9_-]",
+                    "_");
+
+    File projectFolder =
+            new File(
+                    "Results/"
+                    + safeProjectName);
+
+    File[] excelFiles =
+            projectFolder.listFiles(
+                    (dir,name) ->
+                            name.endsWith(
+                                    ".xlsx"));
+
+    if(excelFiles != null)
+    {
+        for(File file : excelFiles)
+        {
+            excelModel.addElement(
+                    file.getName());
+        }
+    }
+
+    excelList =
+            new JList<>(excelModel);
+
+    excelList.setSelectionMode(
+            ListSelectionModel
+                    .MULTIPLE_INTERVAL_SELECTION);
+
+    reportsPanel.add(
+            new JScrollPane(
+                    excelList),
+            BorderLayout.CENTER);
+
+    JButton sendButton =
+            createColoredButton(
+                    "SEND",
+                    new Color(99, 102, 241),
+                    new Color(236, 72, 153));
+    
+    sendButton.setPreferredSize(
+        new Dimension(
+                180,
+                45));
+
+sendButton.setFont(
+        new Font(
+                "Segoe UI",
+                Font.BOLD,
+                16));
+
+    JPanel bottom =
+            new JPanel();
+
+    bottom.add(sendButton);
+
+    reportsPanel.add(
+            bottom,
+            BorderLayout.SOUTH);
+
+    backBtn.addActionListener(e -> {
+    showProjectsScreen();
+});
+
+   sendButton.addActionListener(e -> {
+
+    sendButton.setEnabled(false);
+    sendButton.setText("SENDING...");
+
+    List<String> selected =
+            excelList.getSelectedValuesList();
+
+    if(selected.isEmpty())
+    {
+        JOptionPane.showMessageDialog(
+                this,
+                "Please select reports.");
+
+        sendButton.setEnabled(true);
+        sendButton.setText("SEND");
+
+        return;
+    }
+
+    String email = askForEmail();
+
+    if(email == null)
+    {
+        sendButton.setEnabled(true);
+        sendButton.setText("SEND");
+
+        return;
+    }
+
+    try
+    {
+        File[] attachments =
+                new File[selected.size()];
+
+        for(int i=0; i<selected.size(); i++)
+        {
+            attachments[i] =
+                    new File(
+                            "Results/"
+                            + safeProjectName
+                            + "/"
+                            + selected.get(i));
+        }
+            
+       /* JOptionPane.showMessageDialog(
+        null,
+        "About to call EmailService");
+        
+        try
+{
+    Class.forName(
+            "jakarta.mail.Session");
+
+    JOptionPane.showMessageDialog(
+            null,
+            "Jakarta Mail Found");
+}
+catch(Exception ex)
+{
+    JOptionPane.showMessageDialog(
+            null,
+            ex.toString());
+}*/
+        EmailService.sendMail(
+                email,
+                attachments);
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Mail Sent Successfully");
+    }
+    catch(Exception ex)
+    {
+        ex.printStackTrace();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Failed To Send Mail\n"
+                + ex.getMessage());
+    }
+    finally
+    {
+        sendButton.setEnabled(true);
+        sendButton.setText("SEND");
+    }
+});
+
+    reportsPanel.revalidate();
+    reportsPanel.repaint();
+}
+
+private String askForEmail()
+{
+    List<String> emails =
+            EmailHistory.loadEmails();
+
+    JComboBox<String> combo =
+            new JComboBox<>();
+
+    for(String email : emails)
+    {
+        combo.addItem(email);
+    }
+
+    combo.setEditable(true);
+
+    int result =
+            JOptionPane.showConfirmDialog(
+                    this,
+                    combo,
+                    "Enter Receiver's Email",
+                    JOptionPane.OK_CANCEL_OPTION);
+
+    if(result ==
+            JOptionPane.OK_OPTION)
+    {
+        String email =
+                combo.getEditor()
+                        .getItem()
+                        .toString()
+                        .trim();
+
+        if(!email.isEmpty())
+        {
+            EmailHistory.saveEmail(
+                    email);
+
+            return email;
+        }
+    }
+
+    return null;
+}
     
     private JButton createColoredButton(String text, Color baseColor, Color hoverColor) {
     JButton button = new JButton(text);
@@ -70,29 +425,55 @@ titleLabel.setForeground(Color.WHITE);
 topBar.add(titleLabel, BorderLayout.CENTER);
 
 // Right side: Self Calibration button
-JButton calibrateButton = createColoredButton("\u2699 Self Calibration", new Color(76, 175, 80), new Color(56, 142, 60));
-calibrateButton.addActionListener(e -> {
-    JOptionPane.showMessageDialog(this, "Self calibration logic triggered.");
+// Right side panel for buttons
+JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+rightPanel.setOpaque(false);
+
+// JIG Settings Button
+JButton jigButton = createColoredButton("\u2699 JIG", new Color(156, 39, 176), new Color(123, 31, 162));
+jigButton.setToolTipText("Open JIG Settings");
+
+jigButton.addActionListener(e -> {
+    new JigSettingsDialog(this);
 });
-topBar.add(calibrateButton, BorderLayout.EAST);
+
+
+
+// Reports Button
+JButton reportsButton = createColoredButton(
+        "\uD83D\uDCC4 Reports",
+        new Color(76, 175, 80),
+        new Color(56, 142, 60)
+);
+
+reportsButton.addActionListener(e -> {
+    showProjectsScreen();
+});
+
+// Add buttons to panel
+rightPanel.add(jigButton);
+rightPanel.add(reportsButton);
+
+// Add panel to topBar
+topBar.add(rightPanel, BorderLayout.EAST);
 
 add(topBar, BorderLayout.NORTH);
 
 
-        // 📋 Project list
+        //  Project list
         listModel = new DefaultListModel<>();
         projectList = new JList<>(listModel);
         projectList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         projectList.setFixedCellHeight(40);
         projectList.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        JScrollPane scrollPane = new JScrollPane(projectList);
+        scrollPane = new JScrollPane(projectList);
         scrollPane.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR),
                 BorderFactory.createEmptyBorder(20, 30, 20, 30)
         ));
         add(scrollPane, BorderLayout.CENTER);
 
-        // 🎛 Button Panel
+        //  Button Panel
         JPanel buttonPanel = new JPanel(new GridLayout(1, 5, 10, 10));
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
         buttonPanel.setBackground(TOP_COLOR);
@@ -114,10 +495,10 @@ add(topBar, BorderLayout.NORTH);
      
         add(buttonPanel, BorderLayout.SOUTH);
 
-        // 📥 Load projects
+        // Load projects
         loadProjectList();
 
-        // 🎯 Button Actions
+        //  Button Actions
         createBtn.addActionListener(e -> new CreateProjectDialog(this));
 
         editBtn.addActionListener(e -> {

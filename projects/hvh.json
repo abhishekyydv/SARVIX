@@ -1,0 +1,51 @@
+{
+  "name": "hvh",
+  "tabs": [{
+    "tabName": "trgtr",
+    "labels": [{
+      "index": 1,
+      "labelName": "trgtr",
+      "tolerance": {"tolerance": {
+        "current(a)": {
+          "cc Offset": 0,
+          "value": 0,
+          "tolerance": 0
+        },
+        "efficiency": {
+          "offset": 0,
+          "pass": 0,
+          "tolerance": 0
+        },
+        "No. of Iterations": {
+          "iteration Offset": 0,
+          "value": 0,
+          "tolerance": 0
+        },
+        "voltage(v)": {
+          "cv Offset": 0,
+          "value": 0,
+          "tolerance": 0
+        },
+        "output current": {
+          "offset": 0,
+          "pass": 0,
+          "tolerance": 0
+        },
+        "ldr": {
+          "values": {"1": {
+            "offset": 0,
+            "pass": 0,
+            "name": "LED 1 - ",
+            "tolerance": 0
+          }},
+          "enabled": 1
+        },
+        "output voltage": {
+          "offset": 0,
+          "pass": 0,
+          "tolerance": 0
+        }
+      }}
+    }]
+  }]
+}

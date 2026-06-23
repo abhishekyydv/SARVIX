@@ -1,0 +1,299 @@
+private void sendNextLabelToMCU() {
+    System.out.println("sendNextLabelToMCU started");
+
+    if (!handshakeDone) {
+        JOptionPane.showMessageDialog(this,"Handshake not done.");
+        return;
+    }
+
+    JSONArray tabs = project.getJSONArray("tabs");
+
+    int activeTabIndex = tabbedPane.getSelectedIndex();
+    JSONObject activeTab = tabs.getJSONObject(activeTabIndex);
+
+    JSONArray labels = activeTab.optJSONArray("labels");
+
+    if(labels == null || labels.length()==0){
+        JOptionPane.showMessageDialog(this,"No labels found.");
+        return;
+    }
+
+    if(selectedPort == null || !selectedPort.isOpen()){
+        JOptionPane.showMessageDialog(this,"COM port not open.");
+        return;
+    }
+
+    selectedPort.setBaudRate(9600);
+
+    try{ Thread.sleep(200); } catch(Exception e){}
+
+    try{
+
+        for(int i=0;i<labels.length();i++){
+            
+
+            JSONObject label = labels.getJSONObject(i);
+
+            int index = label.optInt("index",-1);
+            System.out.println("Processing label index: " + index);
+
+            if(evaluatedIndexes.contains(index)) continue;
+
+            byte[] packet = new byte[128];
+            Arrays.fill(packet,(byte)0);
+
+            JSONObject tol = label.optJSONObject("tolerance");
+
+if(tol != null && tol.has("tolerance"))
+{
+    tol = tol.getJSONObject("tolerance");
+}
+
+
+            /* -------- Voltage -------- */
+
+            JSONObject voltObj = tol.getJSONObject("voltage(v)");
+
+            double voltage = voltObj.optDouble("value",0);
+            
+            
+
+            JSONObject outVolt = tol.getJSONObject("output voltage");
+
+            double passVolt = outVolt.optDouble("pass",voltage);
+            double volTol  = outVolt.optDouble("tolerance",0);
+
+
+            /* -------- Current -------- */
+
+            JSONObject currObj = tol.getJSONObject("current(a)");
+            double current = currObj.optDouble("value",0);
+            
+
+            JSONObject outCurr = tol.getJSONObject("output current");
+            double passCurr = outCurr.optDouble("pass",current);
+            double currTol  = outCurr.optDouble("tolerance",0);
+            
+            System.out.println("Current Tolerance i.e currTol: "+currTol);
+
+
+            /* -------- ADC Conversion -------- */
+
+            int voltageADC = (int)(voltage * 143.7193);
+            int passVoltADC = (int)(passVolt * 143.7193);
+            
+            int volTolADC = (int) (passVoltADC/volTol);
+            
+
+            double vShunt = current * 0.033;
+            int currentADC = (int)((vShunt * 11) * 819.2);
+
+            double vShuntPass = passCurr * 0.033;
+            int passCurrentADC = (int)((vShuntPass * 11) * 819.2);
+            
+            int currTolADC = (int) (passCurrentADC/currTol);
+
+
+            /* -------- Packet Header -------- */
+
+            packet[0] = '$';
+
+            packet[1] = (byte)((voltageADC>>8)&0xFF);
+            packet[2] = (byte)(voltageADC&0xFF);
+
+            packet[3] = (byte)((passVoltADC>>8)&0xFF);
+            packet[4] = (byte)(passVoltADC&0xFF);
+
+            packet[5] = (byte)volTolADC;
+
+            packet[6] = (byte)((currentADC>>8)&0xFF);
+            packet[7] = (byte)(currentADC&0xFF);
+
+            packet[8] = (byte)((passCurrentADC>>8)&0xFF);
+            packet[9] = (byte)(passCurrentADC&0xFF);
+
+            packet[10] = (byte)currTolADC;
+
+
+            /* -------- LDR -------- */
+
+           JSONObject ldrObj = tol.optJSONObject("ldr");
+
+JSONObject ldrValues = new JSONObject();
+
+int ldrStatus = 0;
+
+if(ldrObj != null)
+{
+    ldrValues = ldrObj.optJSONObject("values");
+    if(ldrValues == null)
+        ldrValues = new JSONObject();
+
+    ldrStatus = ldrObj.optInt("enabled",0);
+}
+
+            for(int l=1;l<=30;l++){
+
+                int base = 11 + (l-1)*2;
+
+                int passVal = 0;
+
+                if(ldrValues.has(String.valueOf(l))){
+                    passVal = ldrValues.getJSONObject(String.valueOf(l)).optInt("pass",0);
+                }
+
+                packet[base]   = (byte)((passVal>>8)&0xFF);
+                packet[base+1] = (byte)(passVal&0xFF);
+            }
+
+            packet[71] = (byte)ldrStatus;
+            packet[72] = (byte)index;
+
+
+            /* -------- Jig Settings -------- */
+
+JSONObject jig = JigSettingsDialog.loadSettings();
+
+
+            
+
+            double shortLimit = jig.optInt("shortCircuitLimit",1189);
+            int shortLimitADC = (int) (shortLimit * 297.37);
+            int ambTemp = jig.optInt("ambientTemp",55);
+            int mosTemp = jig.optInt("mosTemp",55);
+            double uvlo = jig.optInt("uvloLimit",1006);
+            int uvloADC = (int) (uvlo * 143.7);
+            double ovlo = jig.optInt("ovloLimit",3305);
+            int ovloADC = (int) (ovlo * 143.7);
+            int timeout = jig.optInt("testingTimeout",5000);
+            int systemVolt = jig.optInt("systemVoltage",1897);
+
+            packet[73] = (byte)((shortLimitADC>>8)&0xFF);
+            packet[74] = (byte)(shortLimitADC&0xFF);
+
+            packet[75] = (byte)((tempToInt(ambTemp)>>8)&0xFF);
+            packet[76] = (byte)(tempToInt(ambTemp)&0xFF);
+
+            packet[77] = (byte)((tempToInt(mosTemp)>>8)&0xFF);
+            packet[78] = (byte)(tempToInt(mosTemp)&0xFF);
+
+            packet[79] = (byte)((uvloADC>>8)&0xFF);
+            packet[80] = (byte)(uvloADC&0xFF);
+
+            packet[81] = (byte)((ovloADC>>8)&0xFF);
+            packet[82] = (byte)(ovloADC&0xFF);
+
+            packet[83] = (byte)((timeout>>8)&0xFF);
+            packet[84] = (byte)(timeout&0xFF);
+
+            packet[85] = 0;
+
+            packet[86] = (byte)((systemVolt>>8)&0xFF);
+            packet[87] = (byte)(systemVolt&0xFF);
+
+
+            packet[127] = '~';
+
+
+            /* -------- Send -------- */
+
+System.out.println("Sending packet for index: " + index);
+
+System.out.print("TX Packet: ");
+for(byte b : packet)
+{
+    System.out.printf("%02X ", b);
+}
+System.out.println();
+
+debugPrintTxPacket(packet);
+
+selectedPort.writeBytes(packet,packet.length);
+
+System.out.println("Packet sent to MCU.");
+
+Thread.sleep(1000);
+
+
+            /* -------- Receive -------- */
+
+/*System.out.println("Waiting for MCU response...");
+
+byte[] response = new byte[128];
+
+int totalRead = 0;
+
+long startTime = System.currentTimeMillis();
+long responseTimeout  = 5000; // 5 seconds responseTimeout 
+
+while(totalRead < 128)
+{
+    int n = selectedPort.readBytes(response,128-totalRead,totalRead);
+
+    if(n > 0)
+    {
+        totalRead += n;
+        System.out.println("Read bytes: " + n + " | Total: " + totalRead);
+    }
+
+    // Timeout protection
+    if(System.currentTimeMillis() - startTime > responseTimeout )
+    {
+        System.out.println("MCU response timeout!");
+
+        SwingUtilities.invokeLater(() ->
+                markParametersAsFail(index,"MCU Timeout"));
+
+        break;
+    }
+} 
+
+System.out.println("Total bytes received: " + totalRead);
+
+if(totalRead == 128)
+{
+    System.out.println("Full packet received.");
+
+    System.out.print("Response Packet: ");
+    for(byte b : response)
+        System.out.printf("%02X ", b);
+
+    System.out.println();
+    
+    debugPrintRxPacket(response);
+
+    if(response[0]=='$' && response[127]=='~')
+    {
+        System.out.println("Packet valid. Processing...");
+        processMCUResponse(index,response);
+    }
+    else
+    {
+        System.out.println("Invalid packet format.");
+        SwingUtilities.invokeLater(() ->
+                markParametersAsFail(index,"Invalid Packet"));
+    }
+}
+else
+{
+    System.out.println("Incomplete packet received.");
+}
+            */
+
+            Thread.sleep(200);
+
+            currentIndex++;
+        }
+
+    } catch(Exception ex){
+
+        JOptionPane.showMessageDialog(this,"Error: "+ex.getMessage());
+
+    }
+
+   /* SwingUtilities.invokeLater(() ->
+            JOptionPane.showMessageDialog(this,"All tests completed.")
+    );  */
+
+    qrField.setText("");
+}    

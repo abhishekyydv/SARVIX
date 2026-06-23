@@ -2,6 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
+import java.net.URL;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -9,17 +10,18 @@ import org.json.*;
 
 public class CreateProjectDialog extends JDialog {
     private JTextField projectNameField;
-    private JTextField betaField;
+    //private JTextField betaField;
     private JPanel configPanel;
     private boolean isEditMode = false;
+    private JButton addTabButton;
 
     private static final Color BG_COLOR = new Color(250, 252, 255);
-   private static final Color TOP_COLOR = new Color(12, 22, 24);
+    private static final Color TOP_COLOR = new Color(12, 22, 24);
     private static final Color CARD_COLOR = Color.WHITE;
-    private static final Color BORDER_COLOR = new Color(220, 225, 235);
+    //private static final Color BORDER_COLOR = new Color(220, 225, 235);
     private static final Color ACCENT = new Color(33, 150, 243);          // Blue
     private static final Color ACCENT_HOVER = new Color(25, 118, 210);    // Darker Blue
-    private static final Color DELETE_RED = new Color(220, 53, 69);       // Red
+    //private static final Color DELETE_RED = new Color(220, 53, 69);       // Red
     private static final Font DEFAULT_FONT = new Font("Times New Roman", Font.PLAIN, 15);
 
     public CreateProjectDialog(JFrame parent) {
@@ -58,21 +60,37 @@ styleBackButton(backButton);
 backButton.addActionListener(e -> dispose());
 navBar.add(backButton, BorderLayout.WEST);
 
+// RIGHT SIDE BUTTON PANEL (Help + Settings)
+JPanel rightButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+rightButtons.setOpaque(false);
+
+// HELP BUTTON
 JButton helpButton = new JButton("?");
 helpButton.setBackground(ACCENT);
 helpButton.setForeground(Color.WHITE);
 helpButton.setFont(new Font("Segoe UI Symbol", Font.BOLD, 14));
-navBar.add(helpButton, BorderLayout.EAST);
+
+rightButtons.add(helpButton);
+
+
+// add panel to navbar
+navBar.add(rightButtons, BorderLayout.EAST);
+
+
+
+
 helpButton.addActionListener(e -> {
     try {
-        File helpFile = new File("D:\\Abhishekyydv\\Basics\\UniversalBuckConverter\\src\\resources\\help.html"); // or use full path if needed
-        if (!helpFile.exists()) {
+        // Load HTML from resources inside JAR
+        URL url = getClass().getResource("/resources/help.html");
+
+        if (url == null) {
             JOptionPane.showMessageDialog(this, "Help file not found!", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         // Create editor pane to show HTML
-        JEditorPane editorPane = new JEditorPane(helpFile.toURI().toURL());
+        JEditorPane editorPane = new JEditorPane(url);
         editorPane.setEditable(false);
         editorPane.setContentType("text/html");
 
@@ -85,6 +103,7 @@ helpButton.addActionListener(e -> {
         helpDialog.pack();
         helpDialog.setLocationRelativeTo(this);
         helpDialog.setVisible(true);
+
     } catch (Exception ex) {
         JOptionPane.showMessageDialog(this, "Unable to load help page:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
@@ -101,30 +120,39 @@ navBar.add(titleLabel, BorderLayout.CENTER);
 navWrapper.add(navBar);
         
 
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 10));
-        topPanel.setBackground(BG_COLOR);
-        topPanel.add(new JLabel("<html>"
-                +"<span style='font-size: 15px;'>"
-                +"<b>Project Name:</b>"
-                + "</html>"));
-        projectNameField = new JTextField(isEditMode ? existingName : "", 25);
-        new TextPrompt("ATHER", projectNameField);
+        JPanel topPanel = new JPanel();
+topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+topPanel.setBackground(BG_COLOR);
+       JPanel projectRow = new JPanel(new FlowLayout(FlowLayout.CENTER,10,5));
+projectRow.setOpaque(false);
 
-        if (isEditMode) projectNameField.setEnabled(false);
-        topPanel.add(projectNameField);
+projectRow.add(new JLabel("<html><b>Project Name:</b></html>"));
 
-        topPanel.add(new JLabel("<html>"
-                +"<span style='font-size: 15px;'>"
-                +"<b>β Value:</b>"
-                + "</html>"));
+projectNameField = new JTextField(isEditMode ? existingName : "", 25);
+new TextPrompt("ATHER", projectNameField);
+
+if (isEditMode) projectNameField.setEnabled(false);
+
+projectRow.add(projectNameField);
+topPanel.add(projectRow);
+
+     /*   JPanel betaRow = new JPanel(new FlowLayout(FlowLayout.CENTER,10,5));
+betaRow.setOpaque(false);
+
+betaRow.add(new JLabel("<html><b>β Value:</b></html>"));
+
 betaField = new JTextField(8);
 new TextPrompt("2", betaField);
-topPanel.add(betaField);
 
-        JButton addTabButton = new JButton("➕ Add Lamp");
+betaRow.add(betaField);
+
+topPanel.add(betaRow);   */
+
+        addTabButton = new JButton("➕ Add Lamp");
+        addTabButton.setPreferredSize(new Dimension(160,35));
         addTabButton.setToolTipText("Click to add a new Lamp");
         styleActionButton(addTabButton);
-        topPanel.add(addTabButton);
+       // topPanel.add(addTabButton);
         
         //JLabel instruction = new JLabel("This is a label");
         //instruction.setAlignmentX(Component.RIGHT_ALIGNMENT);
@@ -146,15 +174,13 @@ instructionPanel.add(instruction);
 
 
 
-        navWrapper.add(navBar);
         navWrapper.add(topPanel);
         navWrapper.add(instructionPanel);
         //navWrapper.add(instruction);
         add(navWrapper, BorderLayout.NORTH);
 
         // CONFIG PANEL
-        configPanel = new JPanel();
-        configPanel.setLayout(new BoxLayout(configPanel, BoxLayout.Y_AXIS));
+        configPanel = new JPanel(new GridLayout(0, 2, 20, 20));
         configPanel.setBackground(BG_COLOR);
         JScrollPane scrollPane = new JScrollPane(configPanel);
         scrollPane.getVerticalScrollBar().setUnitIncrement(30); // Faster scroll
@@ -173,43 +199,76 @@ instructionPanel.add(instruction);
 
         // Load existing tabs (Edit Mode)
         if (isEditMode && existingData != null) {
-            if (existingData.has("beta")) {
-    betaField.setText(existingData.get("beta").toString());
-}
 
-            JSONArray tabs = existingData.getJSONArray("tabs");
-            for (int i = 0; i < tabs.length(); i++) {
-                JSONObject tab = tabs.getJSONObject(i);
-                JPanel panel = createTabConfigurator(i + 1);
-                JTextField tabNameField = (JTextField) panel.getClientProperty("tabNameField");
-                JPanel labelPanel = (JPanel) panel.getClientProperty("labels");
+   /* if (existingData.has("beta")) {
+        betaField.setText(existingData.get("beta").toString());
+    }*/
 
-                tabNameField.setText(tab.getString("tabName"));
+    JSONArray tabs = existingData.getJSONArray("tabs");
 
-                JSONArray labels = tab.optJSONArray("labels");
-                if (labels != null)  {
-                    for (int j = 0; j < labels.length(); j++) {
-                        JSONObject labelObj = labels.getJSONObject(j);
-                        LabelConfigPanel labelComponent = new LabelConfigPanel();
-                        
-                        labelComponent.labelNameField.setText(labelObj.optString("labelName", ""));
-                        labelComponent.tolerance = labelObj.optJSONObject("tolerance");
-                        if (labelObj.has("index")) {
-    labelComponent.indexDropdown.setSelectedItem(labelObj.getInt("index"));
-}
-                        
+    for (int i = 0; i < tabs.length(); i++) {
 
-                        labelPanel.add(labelComponent);
-                    }
+        JSONObject tab = tabs.getJSONObject(i);
+
+        JPanel panel = createTabConfigurator(i + 1, true);
+
+        JTextField tabNameField =
+                (JTextField) panel.getClientProperty("tabNameField");
+
+        JPanel labelPanel =
+                (JPanel) panel.getClientProperty("labels");
+
+        tabNameField.setText(tab.getString("tabName"));
+
+        JSONArray labels = tab.optJSONArray("labels");
+
+        if (labels != null) {
+
+            for (int j = 0; j < labels.length(); j++) {
+
+                JSONObject labelObj = labels.getJSONObject(j);
+
+                LabelConfigPanel labelComponent = new LabelConfigPanel();
+
+                labelComponent.labelNameField
+                        .setText(labelObj.optString("labelName", ""));
+
+                labelComponent.tolerance =
+                        labelObj.optJSONObject("tolerance");
+
+                if (labelComponent.tolerance == null) {
+                    labelComponent.tolerance = new JSONObject();
                 }
 
-                configPanel.add(Box.createVerticalStrut(10));
-                configPanel.add(panel);
+                if (labelObj.has("index")) {
+                    labelComponent.indexDropdown
+                            .setSelectedItem(labelObj.getInt("index"));
+                }
+
+                labelPanel.add(labelComponent);
+                labelPanel.add(Box.createVerticalStrut(8));
             }
-        } else {
-            configPanel.add(Box.createVerticalStrut(10));
-            configPanel.add(createTabConfigurator(1));
         }
+
+        configPanel.add(panel);
+    }
+
+    JPanel addLampWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    addLampWrapper.setOpaque(false);
+    addLampWrapper.add(addTabButton);
+
+    configPanel.add(addLampWrapper);
+}else {
+
+   configPanel.add(createTabConfigurator(1, false));
+
+    JPanel addLampWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    addLampWrapper.setOpaque(false);
+    addLampWrapper.add(addTabButton);
+
+    configPanel.add(addLampWrapper);
+
+}
 
         // Add Tab Logic
         addTabButton.addActionListener(e -> {
@@ -226,10 +285,17 @@ for (Component comp : configPanel.getComponents()) {
                 return;
             }
 
-            configPanel.add(Box.createVerticalStrut(10));
-            configPanel.add(createTabConfigurator(count + 1));
-            configPanel.revalidate();
-            configPanel.repaint();
+configPanel.remove(configPanel.getComponent(configPanel.getComponentCount() - 1));
+configPanel.add(createTabConfigurator(count + 1, false));
+
+JPanel addLampWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+addLampWrapper.setOpaque(false);
+addLampWrapper.add(addTabButton);
+
+configPanel.add(addLampWrapper);
+
+configPanel.revalidate();
+configPanel.repaint();
         });
 
         // Save Project Logic
@@ -285,13 +351,13 @@ for (Component comp : configPanel.getComponents()) {
             JSONObject projectObj = new JSONObject();
             projectObj.put("name", projectName);
             projectObj.put("tabs", tabsArray);
-            projectObj.put("beta", betaField.getText().trim());
+            //projectObj.put("beta", betaField.getText().trim());
             
-            String betaValue = betaField.getText().trim();
+            /*String betaValue = betaField.getText().trim();
 if (betaValue.isEmpty()) {
     JOptionPane.showMessageDialog(this, "Please enter β Value.");
     return;
-}
+}*/
 
 
 
@@ -307,7 +373,7 @@ if (betaValue.isEmpty()) {
         setVisible(true);
     }
 
-    private JPanel createTabConfigurator(int index) {
+    private JPanel createTabConfigurator(int index, boolean isEditMode){
     JPanel cardPanel = new JPanel(new BorderLayout(10, 10));
     JPanel instructionPanel2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 0)); // Align right
 instructionPanel2.setOpaque(false); // Keep background consistent
@@ -332,9 +398,7 @@ instructionPanel2.add(instruction2);
     JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
     top.setOpaque(false);
 
-    JLabel tabLabel = new JLabel("<html>"
-            +"<b>Lamp Name:<b>"
-    +"</html>");
+   JLabel tabLabel = new JLabel("<html><b>Lamp " + index + " Name:</b></html>");
     JTextField tabNameField = new JTextField(20);
     new TextPrompt("Head Lamp", tabNameField);
     JButton deleteBtn = new JButton("❌");
@@ -351,24 +415,26 @@ instructionPanel2.add(instruction2);
     });
 
     duplicateBtn.addActionListener(e -> {
-        int realTabCount = 0;
-        for (Component comp : configPanel.getComponents()) {
-            if (comp instanceof JPanel && ((JPanel) comp).getClientProperty("tabNameField") != null) {
-                realTabCount++;
-            }
-        }
 
-        if (realTabCount >= 6) {
-            JOptionPane.showMessageDialog(this, "Maximum 6 Lamps allowed.");
-            return;
+    int realTabCount = 0;
+    for (Component comp : configPanel.getComponents()) {
+        if (comp instanceof JPanel && ((JPanel) comp).getClientProperty("tabNameField") != null) {
+            realTabCount++;
         }
+    }
 
-        JPanel duplicate = cloneTabPanel(cardPanel);
-        configPanel.add(Box.createVerticalStrut(10));
-        configPanel.add(duplicate);
-        configPanel.revalidate();
-        configPanel.repaint();
-    });
+    if (realTabCount >= 6) {
+        JOptionPane.showMessageDialog(this, "Maximum 6 Lamps allowed.");
+        return;
+    }
+
+    JPanel duplicate = cloneTabPanel(cardPanel);
+    
+
+configPanel.add(duplicate, configPanel.getComponentCount() - 1);
+    configPanel.revalidate();
+    configPanel.repaint();
+});
 
     top.add(tabLabel);
     top.add(tabNameField);
@@ -376,12 +442,19 @@ instructionPanel2.add(instruction2);
     top.add(duplicateBtn);
 
     cardPanel.add(top, BorderLayout.NORTH);
-    cardPanel.add(instructionPanel2, BorderLayout.WEST);
-
+cardPanel.add(instructionPanel2, BorderLayout.SOUTH);
     // Center label area
     JPanel labelListPanel = new JPanel();
-    labelListPanel.setLayout(new BoxLayout(labelListPanel, BoxLayout.Y_AXIS));
-    labelListPanel.setOpaque(false);
+labelListPanel.setLayout(new BoxLayout(labelListPanel, BoxLayout.Y_AXIS));
+labelListPanel.setOpaque(false);
+
+if (!isEditMode) {
+    LabelConfigPanel firstLabel = new LabelConfigPanel();
+    labelListPanel.add(firstLabel);
+    labelListPanel.add(Box.createVerticalStrut(8));
+}
+    
+   
 
     // Smaller ➕ Add Label Button
     JButton addLabelButton = new JButton("➕ Add Lamp Function");
@@ -404,8 +477,13 @@ if (labelCount >= 6) {
 }
 
         LabelConfigPanel labelRow = new LabelConfigPanel();
-        labelListPanel.add(Box.createVerticalStrut(8));
-        labelListPanel.add(labelRow);
+        labelListPanel.remove(addLabelButton);
+
+labelListPanel.add(Box.createVerticalStrut(8));
+labelListPanel.add(labelRow);
+
+labelListPanel.add(Box.createVerticalStrut(8));
+labelListPanel.add(addLabelButton);
         labelListPanel.revalidate();
         labelListPanel.repaint();
     });
@@ -414,10 +492,7 @@ if (labelCount >= 6) {
     labelWrapper.setOpaque(false);
     labelWrapper.add(labelListPanel, BorderLayout.CENTER);
 
-    JPanel addLabelButtonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 10));
-    addLabelButtonPanel.setOpaque(false);
-    addLabelButtonPanel.add(addLabelButton);
-    labelWrapper.add(addLabelButtonPanel, BorderLayout.SOUTH);
+    labelListPanel.add(addLabelButton);
 
     cardPanel.add(labelWrapper, BorderLayout.CENTER);
 
@@ -433,7 +508,7 @@ if (labelCount >= 6) {
         JTextField originalTabName = (JTextField) original.getClientProperty("tabNameField");
         JPanel originalLabelPanel = (JPanel) original.getClientProperty("labels");
 
-        JPanel newTab = createTabConfigurator(0);
+        JPanel newTab = createTabConfigurator(0, false);
         JTextField newTabNameField = (JTextField) newTab.getClientProperty("tabNameField");
         JPanel newLabelPanel = (JPanel) newTab.getClientProperty("labels");
 
@@ -445,6 +520,7 @@ if (labelCount >= 6) {
                 copy.labelNameField.setText(oldLabel.labelNameField.getText());
                 copy.tolerance = new JSONObject(oldLabel.tolerance.toString());
                 newLabelPanel.add(copy);
+newLabelPanel.add(Box.createVerticalStrut(8));
             }
         }
 
@@ -476,7 +552,8 @@ if (labelCount >= 6) {
 
     
     JButton configBtn = new JButton("⚙️");
-    configBtn.setPreferredSize(new Dimension(60, 30));
+    configBtn.setFont(new Font("Segoe UI Symbol", Font.BOLD, 20));
+    configBtn.setPreferredSize(new Dimension(70, 30));
     configBtn.setToolTipText("Write Parameter Values and Tolerance");
     styleMiniButton(configBtn);
 

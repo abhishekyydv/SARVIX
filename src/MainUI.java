@@ -4,233 +4,340 @@ import java.awt.event.*;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import static javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE;
 import org.json.JSONObject;
+import com.formdev.flatlaf.FlatLightLaf;
+
+
 
 public class MainUI extends JFrame {
+
     private JButton nextButton;
     private ButtonGroup projectGroup;
     private Map<JRadioButton, String> radioMap;
     private JPanel projectPanel;
+    private JPanel headerRow;
+    private JPanel centerContainer;
     private long lastShortcutTime = 0;
+    private CardLayout cardLayout;
+private JPanel mainContainer;
 
-    //  Cool Color Palette
-    //private static final Color BG_COLOR     = new Color(11, 49, 56);          // Dark Teal / Deep Cyan
-    private static final Color BG_COLOR     = new Color(12, 22, 24); 
-    private static final Color CARD_BG     = new Color  (25,50,60);             // (11,37,69); //(141, 169, 196) 
-    //private static final Color CARD_BG      = new Color(14, 138, 162);        // Medium Cyan / Teal Blue
-    private static final Color HOVER        = new Color(180, 197, 228);         // Light Periwinkle / Soft Blue
-    private static final Color TEXT_COLOR   = new Color(46, 46, 58);            // Charcoal / Dark Slate
-    private static final Color TEXT_COLOR2  = new Color(242, 244, 243);         // Off-White / Light Gray
-
+    //  LIGHT THEME COLORS
+    private static final Color BG = new Color(245, 247, 250);
+    private static final Color CARD = Color.WHITE;
+    private static final Color PRIMARY = new Color(99, 102, 241);   // Indigo
+    private static final Color ACCENT = new Color(236, 72, 153);    // Pink
+    private static final Color TEXT = new Color(40, 40, 40);
+    private static final Color SUBTEXT = new Color(120, 120, 120);
 
     public MainUI() {
-       KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
-    if (e.getID() == KeyEvent.KEY_PRESSED &&
-        e.isControlDown() && e.isShiftDown() &&
-        e.getKeyCode() == KeyEvent.VK_B) {
 
-        long now = System.currentTimeMillis();
-        if (now - lastShortcutTime > 1000) { // 1 second delay
-            lastShortcutTime = now;
+        //  SAME SHORTCUT (UNCHANGED)
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
+            if (e.getID() == KeyEvent.KEY_PRESSED &&
+                    e.isControlDown() && e.isShiftDown() &&
+                    e.getKeyCode() == KeyEvent.VK_B) {
 
-            SwingUtilities.invokeLater(() -> {
-                new EasterEggFrame().setVisible(true);
-            });
-        }
-    }
-    return false;
-});
+                long now = System.currentTimeMillis();
+                if (now - lastShortcutTime > 1000) {
+                    lastShortcutTime = now;
+                    SwingUtilities.invokeLater(() -> new EasterEggFrame().setVisible(true));
+                }
+            }
+            return false;
+        });
 
-        // Global font style
-        UIManager.put("Label.font", new Font("Times New Roman", Font.PLAIN, 16));
-        UIManager.put("Button.font", new Font("Times New Roman", Font.BOLD, 16));
-        UIManager.put("RadioButton.font", new Font("Times New Roman", Font.PLAIN, 16));
+        // MODERN FONT
+        UIManager.put("Label.font", new Font("Segoe UI", Font.PLAIN, 15));
+        UIManager.put("Button.font", new Font("Segoe UI", Font.BOLD, 14));
+        UIManager.put("RadioButton.font", new Font("Segoe UI", Font.PLAIN, 15));
 
-        setTitle("Beam Infotech JIG");
+        setTitle("SARVIX v1.1 RELEASED");
         setSize(1600, 950);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-addWindowListener(new WindowAdapter() {
-    @Override
-    public void windowClosing(WindowEvent e) {
-        int result = JOptionPane.showConfirmDialog(
-            MainUI.this,
-            "Are you sure you want to exit the application?",
-            "Exit Confirmation",
-            JOptionPane.YES_NO_OPTION
-        );
 
-        if (result == JOptionPane.YES_OPTION) {
-            System.exit(0);  // ⛔ Force quit all processes, loops, threads
-        }
-    }
-});
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                int result = JOptionPane.showConfirmDialog(
+                        MainUI.this,
+                        "Exit application?",
+                        "Confirm",
+                        JOptionPane.YES_NO_OPTION
+                );
+                if (result == JOptionPane.YES_OPTION) System.exit(0);
+            }
+        });
 
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
-        getContentPane().setBackground(BG_COLOR);
 
-        // 🔧 Top Bar
+cardLayout = new CardLayout();
+mainContainer = new JPanel(cardLayout);
+
+getContentPane().setBackground(BG);
+
+        // ================= TOP BAR =================
         JPanel topBar = new JPanel(new BorderLayout());
-        topBar.setBackground(BG_COLOR);
-        topBar.setBorder(BorderFactory.createEmptyBorder(20, 10, 20, 10));
+        topBar.setBackground(CARD);
+        topBar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0,0,1,0,new Color(220,220,220)),
+                BorderFactory.createEmptyBorder(18, 25, 18, 25)
+        ));
 
-        JButton refreshButton = new JButton("\u21BB");  // ↻
-        JButton settingsButton = new JButton("\u2699"); // ⚙
-        styleIconButton(refreshButton, "Refresh");
-        styleIconButton(settingsButton, "Settings");
+        JButton refreshButton = createIconButton("⟳");
+        JButton settingsButton = createIconButton("👤");
 
+        // SAME LOGIC
         refreshButton.addActionListener(e -> reloadProjectList());
         settingsButton.addActionListener(e -> showAdminLogin());
 
-        JLabel heading = new JLabel("Beam Infotech JIG", JLabel.CENTER);
-        heading.setFont(new Font("Times New Roman", Font.BOLD, 24));
-        heading.setForeground(TEXT_COLOR2);
-        heading.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
+        JLabel heading = new JLabel("", JLabel.CENTER);
+        heading.setFont(new Font("Times New Roman", Font.BOLD, 30));
+        heading.setForeground(PRIMARY);
 
-        topBar.add(refreshButton, BorderLayout.WEST);
-        topBar.add(heading, BorderLayout.CENTER);
-        topBar.add(settingsButton, BorderLayout.EAST);
-        add(topBar, BorderLayout.NORTH);  
+        // ===== LEFT LOGO PANEL =====d
+JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+leftPanel.setOpaque(false);
 
-        // 📋 Project Panel
+// ===== BIG SARVIX LOGO =====
+ImageIcon sarvixIcon = new ImageIcon(
+    getClass().getResource("/resources/xyz.png")
+);
+Image sarvixImg = sarvixIcon.getImage().getScaledInstance(190, 48, Image.SCALE_SMOOTH);
+
+JLabel logoLabel = new JLabel(new ImageIcon(sarvixImg));
+
+leftPanel.add(logoLabel);
+
+// ===== RIGHT BUTTON PANEL =====
+JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
+rightPanel.setOpaque(false);
+
+rightPanel.add(refreshButton);
+rightPanel.add(settingsButton);
+
+// ===== ADD TO TOPBAR =====
+topBar.add(leftPanel, BorderLayout.WEST);
+topBar.add(heading, BorderLayout.CENTER);
+topBar.add(rightPanel, BorderLayout.EAST);
+
+        JPanel homePanel = new JPanel(new BorderLayout());
+        //add(topBar, BorderLayout.NORTH);
+
+        // ================= CENTER =================
+        centerContainer = new JPanel(new BorderLayout());
+        centerContainer.setBackground(BG);
+        centerContainer.setBorder(BorderFactory.createEmptyBorder(20, 18, 20, 18));
+        
+        // ================= SIMPLE WELCOME TEXT =================
+
+JPanel welcomeTextPanel = new JPanel();
+welcomeTextPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 80));
+welcomeTextPanel.setLayout(new BoxLayout(welcomeTextPanel, BoxLayout.Y_AXIS));
+welcomeTextPanel.setBackground(BG);
+welcomeTextPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+welcomeTextPanel.setBorder(BorderFactory.createEmptyBorder(0, 5, 18, 5));
+
+JLabel welcomeTitle = new JLabel(
+    "<html>" +
+    "<span style='color:#6366F1;'>Welcome to </span>" +
+    "<span style='color:#EC4899;'>SARVIX</span>" +
+    "</html>"
+);
+
+welcomeTitle.setFont(new Font("Colonna MT", Font.BOLD, 34));
+welcomeTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+welcomeTitle.setHorizontalAlignment(SwingConstants.LEFT);
+
+JLabel welcomeSub = new JLabel("Choose a project. Test smarter. Build better");
+
+welcomeSub.setFont(new Font("Rockwell", Font.PLAIN, 16));
+welcomeSub.setForeground(SUBTEXT);
+welcomeSub.setAlignmentX(Component.LEFT_ALIGNMENT);
+welcomeSub.setHorizontalAlignment(SwingConstants.LEFT);
+// ADD TO PANEL
+welcomeTextPanel.add(welcomeTitle);
+welcomeTextPanel.add(Box.createVerticalStrut(6));
+welcomeTextPanel.add(welcomeSub);
+
+        headerRow = new JPanel(new BorderLayout());
+        headerRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+headerRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+        headerRow.setBackground(CARD);
+        headerRow.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+
+        JLabel nameHeader = new JLabel("Project Name");
+        nameHeader.setForeground(SUBTEXT);
+
+        JLabel lampHeader = new JLabel("No. of Lamps");
+        lampHeader.setForeground(SUBTEXT);
+
+        headerRow.add(nameHeader, BorderLayout.WEST);
+        headerRow.add(lampHeader, BorderLayout.EAST);
+
+        JPanel topCenterPanel = new JPanel();
+        topCenterPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+topCenterPanel.setLayout(new BoxLayout(topCenterPanel, BoxLayout.Y_AXIS));
+topCenterPanel.setBackground(BG);
+
+
+topCenterPanel.add(welcomeTextPanel);
+topCenterPanel.add(Box.createVerticalStrut(18));
+topCenterPanel.add(headerRow);
+
+centerContainer.add(topCenterPanel, BorderLayout.NORTH);
+        
+
         projectPanel = new JPanel();
         projectPanel.setLayout(new BoxLayout(projectPanel, BoxLayout.Y_AXIS));
-        projectPanel.setBackground(CARD_BG);
-        projectPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BG_COLOR, 3),
-                BorderFactory.createEmptyBorder(30, 40, 30, 40)
-        ));
+        projectPanel.setBackground(BG);
 
         JScrollPane scrollPane = new JScrollPane(projectPanel);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(20);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
-        scrollPane.getViewport().setBackground(BG_COLOR); // scroll bg
+        scrollPane.setBorder(null);
+        scrollPane.getViewport().setBackground(BG);
 
-        add(scrollPane, BorderLayout.CENTER);
+        centerContainer.add(scrollPane, BorderLayout.CENTER);
+       // add(centerContainer, BorderLayout.CENTER);
 
-       // Bottom Panel
-JPanel bottomPanel = new JPanel(new BorderLayout());
-bottomPanel.setBackground(TEXT_COLOR2);
-bottomPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
+        // ================= BOTTOM =================
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setBackground(CARD);
+        bottomPanel.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createMatteBorder(1,0,0,0,new Color(220,220,220)),
+        BorderFactory.createEmptyBorder(20, 30, 20, 30)   // height + padding increase
+));
 
-// Next Button
-nextButton = new JButton("Next \u2192");
-nextButton.setToolTipText("Click here to proceed");// → arrow symbol
-nextButton.setEnabled(false);
-styleActionButton(nextButton);
-nextButton.addActionListener(e -> openSelectedProject());
+        nextButton = createPrimaryButton("Next →");
+        nextButton.setEnabled(false);
+        nextButton.addActionListener(e -> openSelectedProject());
+
+        JLabel footer = new JLabel("A Product of © Beam Infotech Pvt. Ltd.", JLabel.CENTER);
+       footer.setFont(new Font("Rockwell", Font.PLAIN, 16));
+        footer.setForeground(SUBTEXT);
+
+        // ===== LEFT LOGO =====
+ImageIcon beamIcon = new ImageIcon(
+    getClass().getResource("/resources/beaminfo.png")
+);
+Image beamImg = beamIcon.getImage().getScaledInstance(160, 30, Image.SCALE_SMOOTH);
+
+JLabel beamLogo = new JLabel(new ImageIcon(beamImg));
+
+// ===== ADD COMPONENTS =====
+bottomPanel.add(beamLogo, BorderLayout.WEST);
+bottomPanel.add(footer, BorderLayout.CENTER);
 bottomPanel.add(nextButton, BorderLayout.EAST);
-getRootPane().setDefaultButton(nextButton);
 
+       // add(bottomPanel, BorderLayout.SOUTH);
+       homePanel.add(topBar, BorderLayout.NORTH);
+homePanel.add(centerContainer, BorderLayout.CENTER);
+homePanel.add(bottomPanel, BorderLayout.SOUTH);
 
-// Footer Label (Centered)
-JLabel footerLabel = new JLabel("© Product of Beam Infotech | Made by R&D Team", JLabel.CENTER);
-footerLabel.setFont(new Font("Monospaced", Font.BOLD, 13));
-footerLabel.setForeground(new Color(100, 100, 100)); // Gray color for the footer text
+mainContainer.add(homePanel, "HOME");
 
-// Add footer label to the bottomPanel (centered)
-bottomPanel.add(footerLabel, BorderLayout.CENTER);
-
-// Add bottomPanel to the main panel (if needed)
-add(bottomPanel, BorderLayout.SOUTH);
-
+add(mainContainer);
 
         loadProjects();
         setVisible(true);
     }
-    
 
-    private void styleIconButton(JButton button, String tooltip) {
-        button.setFont(new Font("Segoe UI Symbol", Font.BOLD, 26));
-        button.setPreferredSize(new Dimension(70, 40));
-        button.setFocusPainted(false);
-        button.setFocusable(false);
-        button.setContentAreaFilled(false);
-        button.setBorderPainted(false);
-        button.setToolTipText(tooltip);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setForeground(TEXT_COLOR2);
+    //  CLEAN ICON BUTTON (NO BACKGROUND BUG)
+    private JButton createIconButton(String text) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI Symbol", Font.BOLD, 30));
+        btn.setForeground(TEXT);
+        btn.setBorder(BorderFactory.createEmptyBorder(5,10,5,10));
+        btn.setContentAreaFilled(false);   // FIXED
+        btn.setFocusPainted(false);
+        btn.setOpaque(false);              // FIXED
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        button.addMouseListener(new MouseAdapter() {
+        btn.addMouseListener(new MouseAdapter() {
             public void mouseEntered(MouseEvent e) {
-                button.setForeground(HOVER);
+                btn.setForeground(PRIMARY);
             }
             public void mouseExited(MouseEvent e) {
-                button.setForeground(TEXT_COLOR2);
+                btn.setForeground(TEXT);
             }
         });
+
+        return btn;
     }
-    
-   private void styleActionButton(JButton button) {
-    // Base button styles
-    button.setBackground(BG_COLOR);  // Base background color (Primary accent color)
-    button.setForeground(TEXT_COLOR2);  // Text color
-    button.setFocusPainted(false);
-    button.setFont(new Font("Segoe UI", Font.BOLD, 16));  // Bold font for prominence
-    button.setPreferredSize(new Dimension(120, 50));  // Larger button for better visibility
-    button.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(BG_COLOR.darker(), 2),  // Darker border for depth
-            BorderFactory.createEmptyBorder(10, 20, 10, 20)  // Padding around the button
-    ));
 
-    // Shadow effect and smooth hover transition
-    button.setBorderPainted(true);
+    //  PRIMARY BUTTON
+    private JButton createPrimaryButton(String text) {
+        JButton btn = new JButton(text);
+        btn.setBackground(PRIMARY);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setPreferredSize(new Dimension(120, 55)); // width, height
+btn.setFont(new Font("Segoe UI", Font.BOLD, 16));
+btn.setBorder(BorderFactory.createEmptyBorder(12, 30, 12, 30));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-    // Cursor effect
-    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent e) {
+                btn.setBackground(ACCENT);
+            }
+            public void mouseExited(MouseEvent e) {
+                btn.setBackground(PRIMARY);
+            }
+        });
 
-    // Add smooth hover effect with gradient
-    button.addMouseListener(new MouseAdapter() {
-        @Override
-        public void mouseEntered(MouseEvent e) {
-            // On hover: lighter background and subtle shadow for depth
-            button.setBackground(BG_COLOR.brighter());  // Brighter version of BG_COLOR on hover
-            button.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(BG_COLOR.brighter(), 2),  // Lighter border
-                    BorderFactory.createEmptyBorder(10, 20, 10, 20)
-            ));
-            button.setOpaque(true);
-        }
+        return btn;
+    }
 
-        @Override
-        public void mouseExited(MouseEvent e) {
-            // On exit: revert back to the normal state
-            button.setBackground(BG_COLOR);  // Reset to original background
-            button.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(BG_COLOR.darker(), 2),  // Darker border
-                    BorderFactory.createEmptyBorder(10, 20, 10, 20)
-            ));
-            button.setOpaque(true);
+    //  Admin login
+
+    private void showAdminLogin() {
+    JTextField userField = new JTextField(8);
+    JPasswordField passField = new JPasswordField(8);
+
+    char defaultEcho = passField.getEchoChar();
+
+    JButton eyeBtn = new JButton("🐵");
+    eyeBtn.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 18));
+    eyeBtn.setPreferredSize(new Dimension(50, 35));
+    eyeBtn.setFocusable(false);
+
+    eyeBtn.addActionListener(e -> {
+        if (passField.getEchoChar() == '\u0000') {
+            // currently visible → hide password
+            passField.setEchoChar(defaultEcho);
+            eyeBtn.setText("🙈"); // open eye
+        } else {
+            // currently hidden → show password
+            passField.setEchoChar('\u0000');
+            eyeBtn.setText("🐵"); // closed eye
         }
     });
 
-    // Adding subtle gradient for modern appearance
-    button.setContentAreaFilled(true);
-    button.setOpaque(true);
-}
+    //  password panel (field + eye button)
+    JPanel passPanel = new JPanel(new BorderLayout());
+    passPanel.add(passField, BorderLayout.CENTER);
+    passPanel.add(eyeBtn, BorderLayout.EAST);
 
+    //  main panel (UPDATED layout)
+    JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
+    panel.add(new JLabel("Username:"));
+    panel.add(userField);
+    panel.add(new JLabel("Password:"));
+    panel.add(passPanel); //  
 
-    private void showAdminLogin() {
-        JTextField userField = new JTextField();
-        JPasswordField passField = new JPasswordField();
-        JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
-        panel.add(new JLabel("Username:"));
-        panel.add(userField);
-        panel.add(new JLabel("Password:"));
-        panel.add(passField);
+    int result = JOptionPane.showConfirmDialog(
+        this, panel, "Admin Login", JOptionPane.OK_CANCEL_OPTION
+    );
 
-        int result = JOptionPane.showConfirmDialog(this, panel, "Admin Login", JOptionPane.OK_CANCEL_OPTION);
-        if (result == JOptionPane.OK_OPTION) {
-            String username = userField.getText().trim();
-            String password = new String(passField.getPassword());
-
-            if ("".equals(username) && "".equals(password)) {
-                new ProjectManagerUI();
-            } else {
-                JOptionPane.showMessageDialog(this, "Invalid credentials!");
-            }
+    if (result == JOptionPane.OK_OPTION) {
+        String username = userField.getText().trim();
+        String password = new String(passField.getPassword());
+// hardcode the username and password here
+        if ("R&D".equals(username) && "BeamR&D@5S".equals(password)) {        //R&D   BeamR&D@5S
+            new ProjectManagerUI();
+        } else {
+            JOptionPane.showMessageDialog(this, "Invalid credentials!");
         }
     }
+}
 
     public void reloadProjectList() {
         projectPanel.removeAll();
@@ -238,40 +345,77 @@ add(bottomPanel, BorderLayout.SOUTH);
         radioMap = new LinkedHashMap<>();
 
         List<String> projects = ProjectManager.getProjects();
-        for (String name : projects) {
-            JRadioButton rb = new JRadioButton(name);
-            rb.setFont(new Font("Times New Roman", Font.BOLD, 20));
-            rb.setAlignmentX(Component.LEFT_ALIGNMENT);
-            rb.setBackground(CARD_BG);
-            rb.setFocusPainted(false);
-            rb.setForeground(TEXT_COLOR2);
-            rb.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            rb.setBorder(BorderFactory.createCompoundBorder(
-    BorderFactory.createLineBorder(BG_COLOR),
-    BorderFactory.createEmptyBorder(15, 20, 15, 15) // More padding inside
-));
 
-            
+        if (projects == null || projects.isEmpty()) {
 
-            rb.addActionListener(e -> nextButton.setEnabled(true));
-            projectGroup.add(rb);
-            projectPanel.add(Box.createVerticalStrut(15));
-            projectPanel.add(rb);
-            radioMap.put(rb, name);
+            headerRow.setVisible(false);
+            projectPanel.setLayout(new GridBagLayout());
+
+           // JLabel noProjectLabel = new JLabel("No Projects Found");
+          //  noProjectLabel.setForeground(TEXT);
+
+            JButton addProjectBtn = createPrimaryButton("+ Add Project");
+            addProjectBtn.setPreferredSize(new Dimension(200, 55));
+            addProjectBtn.addActionListener(e -> showAdminLogin());
+
+           // projectPanel.add(noProjectLabel);
+            projectPanel.add(addProjectBtn);
+
+            nextButton.setEnabled(false);
+
+        } else {
+
+            headerRow.setVisible(true);
+            projectPanel.setLayout(new BoxLayout(projectPanel, BoxLayout.Y_AXIS));
+
+            for (String name : projects) {
+
+                JPanel card = new JPanel(new BorderLayout());
+                card.setBackground(CARD);
+                card.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(230,230,230)),
+                        BorderFactory.createEmptyBorder(15, 20, 15, 20)
+                ));
+                card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+
+                JRadioButton rb = new JRadioButton(name);
+                rb.setBackground(CARD);
+                rb.setForeground(TEXT);
+                rb.setFocusPainted(false);
+
+                rb.addActionListener(e -> nextButton.setEnabled(true));
+
+                JSONObject projectData = ProjectManager.loadProject(name);
+                int lampCount = (projectData != null && projectData.optJSONArray("tabs") != null)
+                        ? projectData.optJSONArray("tabs").length() : 0;
+
+                JLabel lamp = new JLabel(String.valueOf(lampCount));
+                lamp.setForeground(SUBTEXT);
+
+                card.add(rb, BorderLayout.WEST);
+                card.add(lamp, BorderLayout.EAST);
+
+                projectGroup.add(rb);
+                projectPanel.add(Box.createVerticalStrut(10));
+                projectPanel.add(card);
+
+                radioMap.put(rb, name);
+            }
+
+            nextButton.setEnabled(false);
         }
 
         projectPanel.revalidate();
         projectPanel.repaint();
-        nextButton.setEnabled(false);
     }
 
     private void loadProjects() {
-        reloadProjectList(); // Initial load
-        
+        reloadProjectList();
     }
 
     private void openSelectedProject() {
         String selectedProject = null;
+
         for (Map.Entry<JRadioButton, String> entry : radioMap.entrySet()) {
             if (entry.getKey().isSelected()) {
                 selectedProject = entry.getValue();
@@ -285,21 +429,27 @@ add(bottomPanel, BorderLayout.SOUTH);
         }
 
         JSONObject projectData = ProjectManager.loadProject(selectedProject);
-        if (projectData == null) {
-            JOptionPane.showMessageDialog(this, "Failed to load project data.");
-            return;
-        }
 
-        JFrame userFrame = new JFrame("User Interface - " + selectedProject);
-        userFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        userFrame.setSize(1650, 1000);
-        userFrame.setLocationRelativeTo(this);
-        userFrame.setContentPane(new UserProjectUI(selectedProject));
-        userFrame.setVisible(true);
-        
+        UserProjectUI projectUI = new UserProjectUI(
+                this,
+                selectedProject);
+
+mainContainer.add(
+        projectUI,
+        "PROJECT");
+
+cardLayout.show(
+        mainContainer,
+        "PROJECT");
     }
-
+    public void showHomePage()
+{
+    cardLayout.show(
+            mainContainer,
+            "HOME");
+}
     public static void main(String[] args) {
+         FlatLightLaf.setup();
         SwingUtilities.invokeLater(MainUI::new);
     }
 }

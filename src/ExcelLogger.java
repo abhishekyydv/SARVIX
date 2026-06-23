@@ -4,6 +4,7 @@ import java.io.*;                                                  // For File, 
 import java.text.SimpleDateFormat;                                 // For formatting date/time
 import java.util.Date;                                             // For current date/time
 import javax.swing.JOptionPane;                                    // For showing pop-up dialogs
+import java.util.Map;
 
 public class ExcelLogger {                                         // Main class to handle Excel logging
     private static String lastQRCode = "";                         // Stores last logged QR Code to manage row spacing
@@ -25,7 +26,7 @@ public class ExcelLogger {                                         // Main class
                                  String tabName, String labelName, double inputVoltage,
                                  double outputVoltage,
                                  double inputCurrent, double outputCurrent,
-                                 double outputLDR,double volTol, double curTol,
+                                 Map<Integer, Integer> ldrValues, double volTol, double curTol,
                                  String status, int tabPassCount, int tabFailCount, String reason) {
 
         String baseFolder = "Results";                             // Root folder for results
@@ -52,34 +53,42 @@ public class ExcelLogger {                                         // Main class
         Sheet sheet;                                               // Excel sheet
 
         try {
-            if (file.exists()) {                                   // If file already exists
-                FileInputStream fis = new FileInputStream(file);   // Open existing file
-                workbook = new XSSFWorkbook(fis);                  // Load workbook
-                sheet = workbook.getSheetAt(0);                    // Get first sheet
-                fis.close();                                       // Close input stream
-            } else {                                               // If file doesn’t exist
-                workbook = new XSSFWorkbook();                     // Create new workbook
-                sheet = workbook.createSheet("Test Results");      // Create sheet
+           if (file.exists() && file.length() > 0) {
+    FileInputStream fis = new FileInputStream(file);
+    workbook = new XSSFWorkbook(fis);
+    sheet = workbook.getSheetAt(0);
+    fis.close();
+}
+else {
+    System.out.println("Creating NEW Excel file (file missing or empty)");
 
-                // ✅ Create styles
+    //  DELETE EMPTY FILE (IMPORTANT)
+    if(file.exists() && file.length() == 0){
+        file.delete();
+    }
+
+    workbook = new XSSFWorkbook();
+    sheet = workbook.createSheet("Test Results");
+
+                // Create styles
                 CellStyle boldStyle   = createStyle(workbook, true,  false, IndexedColors.BLACK.getIndex(), (short)14); // Bold style
                 CellStyle italicStyle = createStyle(workbook, false, true,  IndexedColors.BLACK.getIndex(), (short)12); // Italic style
                 CellStyle headerStyle = createHeaderStyle(workbook);   // Header style
                 CellStyle totalStyle  = createTotalStyle(workbook);    // Totals style
 
-                // ✅ Row 0: Project Name
+                // Row 0: Project Name
                 Row projectRow = sheet.createRow(0);               // Row 0
                 Cell projectCell = projectRow.createCell(0);       // Column A
                 projectCell.setCellValue("Project: " + projectName); // Set project name
                 projectCell.setCellStyle(boldStyle);               // Apply bold style
 
-                // ✅ Row 1: Date
+                // Row 1: Date
                 Row dateRow = sheet.createRow(1);                  // Row 1
                 Cell dateCell = dateRow.createCell(0);             // Column A
                 dateCell.setCellValue("Date: " + todayDate);       // Set date
                 dateCell.setCellStyle(italicStyle);                // Apply italic style
                 
-                // ✅ Legend for voltage/current colors
+                // Legend for voltage/current colors
 // Row 1 (index 1) for Cornflower Blue
 Row legendRow1 = sheet.getRow(0); 
 if (legendRow1 == null) legendRow1 = sheet.createRow(1);
@@ -112,7 +121,7 @@ yellowLabel.setCellValue(":More than expected");
 
                 sheet.createRow(2);                                // Blank row (Row 2)
 
-                // ✅ Row 3: Totals
+                // Row 3: Totals
                 Row totalsRow = sheet.createRow(3);                // Row 3
                 Cell totalTestsCell  = totalsRow.createCell(0);    // Column A
                 Cell totalPassedCell = totalsRow.createCell(1);    // Column B
@@ -126,9 +135,15 @@ yellowLabel.setCellValue(":More than expected");
 
                 sheet.createRow(4);                                // Blank row (Row 4)
 
-                // ✅ Row 5: Headers
-                String[] headers = {"Date & Time", "Username", "QR Code", "Lamp Name", "Lamp Function",
-                    "Voltage", "Current", "LDR", "Status","Efficiency (%)", "Reason" }; // Header titles
+                // Row 5: Headers
+                String[] headers = {
+ "Date & Time", "Username", "QR Code", "Lamp Name", "Lamp Function",
+ "Voltage", "Current",
+ "LDR1","LDR2","LDR3","LDR4","LDR5","LDR6","LDR7","LDR8","LDR9","LDR10",
+ "LDR11","LDR12","LDR13","LDR14","LDR15","LDR16","LDR17","LDR18","LDR19","LDR20",
+ "LDR21","LDR22","LDR23","LDR24","LDR25","LDR26","LDR27","LDR28","LDR29","LDR30",
+ "Status","Efficiency (%)","Reason"
+}; // Header titles
 
                 Row headerRow = sheet.createRow(5);                // Row 5
                 for (int i = 0; i < headers.length; i++) {         // Loop through headers
@@ -138,7 +153,7 @@ yellowLabel.setCellValue(":More than expected");
                 }
             }
 
-            // ✅ Find next row
+            // Find next row
             int lastRow = sheet.getLastRowNum();                   // Last used row
             int newRowIdx = lastRow + 1;                           // Next row index
 
@@ -148,7 +163,7 @@ yellowLabel.setCellValue(":More than expected");
             }
             lastQRCode = qrCode;                                   // Update last QR code
 
-            // ✅ Create data row
+            // Create data row
             Row row = sheet.createRow(newRowIdx);                  // Create new row
             String dateTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()); // Timestamp
 
@@ -197,9 +212,15 @@ if (outputCurrent > currentUpperLimit) {
 
 currentCell.setCellStyle(currentStyle); 
             //row.createCell(6).setCellValue(safeValue(outputCurrent));         // Current
-            row.createCell(7).setCellValue(safeValue(outputLDR));             // LDR
+            int colIndex = 7;
 
-            Cell statusCell = row.createCell(8);                   // Status cell
+for(int i=1; i<=30; i++)
+{
+    int val = ldrValues.getOrDefault(i, 0);
+    row.createCell(colIndex++).setCellValue(val);
+}          // LDR
+
+            Cell statusCell = row.createCell(37);                   // Status cell
             statusCell.setCellValue(status);                       // Set PASS/FAIL
             
             // Efficiency Calculation
@@ -208,13 +229,12 @@ double outputPower = safeValue(outputVoltage) * safeValue(outputCurrent);
 double efficiency  = (inputPower > 0) ? (outputPower / inputPower) * 100.0 : 0.0;
 
 // Column 10 → Efficiency
-row.createCell(9).setCellValue(efficiency);
-
-            row.createCell(10).setCellValue(reason);
+row.createCell(38).setCellValue(efficiency);
+row.createCell(39).setCellValue(reason);
 
             //row.createCell(10).setCellValue(inputCurrent);             // input Current
 
-            // ✅ Status color
+            //  Status color
             CellStyle statusStyle = workbook.createCellStyle();    // Style for status
             Font statusFont = workbook.createFont();               // Status font
             statusFont.setBold(true);                              // Bold text
@@ -227,7 +247,7 @@ row.createCell(9).setCellValue(efficiency);
             statusStyle.setFont(statusFont);                       // Apply font
             statusCell.setCellStyle(statusStyle);                  // Apply style
 
-            // ✅ Update totals
+            //  Update totals
             Row totalsRow = sheet.getRow(3);                       // Totals row
             int totalTests = tabPassCount + tabFailCount;          // Total tests count
             totalsRow.getCell(0).setCellValue("Total Tests: " + totalTests);   // Update totals
@@ -237,19 +257,28 @@ row.createCell(9).setCellValue(efficiency);
             System.out.println("Total Passed: "+tabPassCount);     // Debug output
             System.out.println("Total Failed: "+tabFailCount);
 
-            // ✅ Auto-size columns
-            for (int i = 0; i <= 12; i++) {                        // Loop through columns
+            //  Auto-size columns
+            for (int i = 0; i <= 40; i++) {                        // Loop through columns
                 sheet.autoSizeColumn(i);                           // Auto fit
             }
            
 
-            // ✅ Save
+            //  Save
             FileOutputStream fos = new FileOutputStream(file);     // Write file
             workbook.write(fos);
             fos.close();
             workbook.close();                                      // Close workbook
 
             System.out.println("Styled data logged to: " + file.getAbsolutePath()); // Debug output
+            System.out.println("===== EXCEL LOGGED =====");
+System.out.println("Project: " + projectName + " | Tab: " + tabName);
+System.out.println("Label: " + labelName + " | Result: " + status);
+
+ldrValues.forEach((k,v) ->
+    System.out.println("LDR " + k + " = " + v)
+);
+
+System.out.println("========================");
         } catch (Exception e) {
             e.printStackTrace();                                   // Print error
         }
@@ -302,10 +331,10 @@ row.createCell(9).setCellValue(efficiency);
         File file = new File(projectDir, fileName);              // File object
 
         try {
-            if (!file.exists()) {                                // If file not found
-                System.err.println("Excel file does not exist yet. Log individual labels first."); // Warn
-                return;                                          // Exit
-            }
+            if (!file.exists() || file.length() == 0) {
+    System.out.println("Excel file missing or empty, skipping tab status log");
+    return;
+}
 
             FileInputStream fis = new FileInputStream(file);     // Open file
             Workbook workbook = new XSSFWorkbook(fis);           // Load workbook
@@ -364,4 +393,46 @@ row.createCell(9).setCellValue(efficiency);
             e.printStackTrace();                                 // Error
         }
     }
+   public static int[] getTodayStats(String projectName)
+{
+    try{
+        String baseFolder = "Results";
+        String safeProjectName = projectName.replaceAll("[^a-zA-Z0-9_-]", "_");
+
+        String todayDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+        String fileName = safeProjectName + "_" + todayDate + ".xlsx";
+
+        File file = new File(baseFolder + "/" + safeProjectName, fileName);
+
+        if(!file.exists())
+            return new int[]{0,0};
+
+        FileInputStream fis = new FileInputStream(file);
+        Workbook wb = new XSSFWorkbook(fis);
+        Sheet sheet = wb.getSheetAt(0);
+
+        Row totalsRow = sheet.getRow(3);
+
+        int pass = 0;
+        int fail = 0;
+
+        if(totalsRow != null)
+        {
+            String passText = totalsRow.getCell(1).getStringCellValue();
+            String failText = totalsRow.getCell(2).getStringCellValue();
+
+            pass = Integer.parseInt(passText.replaceAll("[^0-9]", ""));
+            fail = Integer.parseInt(failText.replaceAll("[^0-9]", ""));
+        }
+
+        wb.close();
+        fis.close();
+
+        return new int[]{pass, fail};
+    }
+    catch(Exception e){
+        e.printStackTrace();
+        return new int[]{0,0};
+    }
+}
 }

@@ -13,7 +13,7 @@ public class SplashScreen extends JWindow {
 
         BufferedImage image = null;
         try {
-            image = ImageIO.read(getClass().getResource("/resources/app1.png"));
+            image = ImageIO.read(getClass().getResource("/resources/splashScreen.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

@@ -1,64 +1,268 @@
-<!DOCTYPE html>
 <html>
 <head>
-  <style>
-    body {
-      font-family: sans-serif;
-      background-color: #f4f4f4;
-      color: #222;
-      padding: 20px;
-    }
+<style>
 
-    h1 {
-      color: #d63384;
-    }
+body {
+    background-color: #0d1117;
+    font-family: Segoe UI, Arial;
+    color: #e6edf3;
+    padding: 50px;
+}
 
-    .quote {
-      font-style: italic;
-      color: #555;
-      margin: 10px 0;
-    }
+/* HEADER */
+h1 {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
 
-    .log {
-      font-family: monospace;
-      background: #eee;
-      padding: 10px;
-      margin-top: 20px;
-      border-left: 4px solid #999;
-    }
+.subtitle {
+    text-align: center;
+    color: #8b949e;
+    margin-bottom: 45px;
+    font-size: 13px;
+}
 
-    .credits {
-      margin-top: 30px;
-      font-size: 0.9em;
-      color: #777;
-    }
-  </style>
+/* SECTION */
+.section {
+    background: #161b22;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+}
+
+/* TITLE */
+.section h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+    color: #f0f6fc;
+}
+
+/* TEXT */
+ul {
+    padding-left: 18px;
+    color: #9da7b3;
+    line-height: 1.6;
+}
+
+/* LOG */
+.log {
+    background: #010409;
+    padding: 12px;
+    border-radius: 6px;
+    color: #3fb950;
+    font-family: Consolas;
+    font-size: 12px;
+}
+
+/* TEAM ROW */
+.team {
+    width: 100%;
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* MEMBER */
+.member {
+    padding: 12px;
+}
+
+/* IMAGE */
+.member img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
+/* NAME */
+.name {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+/* DESC */
+.desc {
+    font-size: 12px;
+    color: #8b949e;
+}
+
+/* HOVER FAKE EFFECT */
+.member:hover {
+    background: #1f2630;
+    border-radius: 8px;
+}
+
+
+/* gallery */
+.gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.gallery img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+/* footer */
+.footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #6b7280;
+}
+
+</style>
 </head>
+
 <body>
-  <h1>🔧 Hidden Lab: Beam AutoJig</h1>
-  <p class="quote">"Built with caffeine, LEDs, and late-night swearing."</p>
-  
-  <p>This tool was secretly developed in the dark corners of Beam InfoTech's lab, where engineers dream of headlamps and taillights.</p>
 
-  <p><strong>Prototype Facts:</strong></p>
-  <ul>
-    <li>First lamp tested: 🔦 Bicycle light (don't ask)</li>
-    <li>Biggest challenge: Making connectors behave</li>
-    <li>Fun fact: We used duct tape... professionally.</li>
-  </ul>
+<h1>SARVIX</h1>
+<p class="subtitle">Built with logic, patience… and occasional frustration.</p>
 
-  <div class="log">
-    [INFO] System initialized<br>
-    [DEBUG] Turn signal module connected<br>
-    [WARN] Left LED too enthusiastic<br>
-    [ERROR] Found 2 grounds, used both<br>
-    [SUCCESS] All lamps working. No smoke detected!
-  </div>
+<div class="section">
+<h3>🚀 Journey</h3>
+Day 1  → Manual testing was painful<br>
+Day 12 → First prototype (emotionally unstable)<br>
+Day 25 → Firmware started cooperating<br>
+Day 45 → GUI finally stopped crashing<br>
+Day 70 → Debugging marathon<br>
+Day 90 → System stable. Team unstable.
+</div>
 
-  <div class="credits">
-    Made by: The Beam AutoJig Dev Squad™<br>
-    Version: 1.0 | Year: 2025<br>
-    If you see this... you know too much.
-  </div>
+<div class="section">
+<h3>💀 What We Built</h3>
+<ul>
+<li>Hardware-based universal testing jig</li>
+<li>Custom UART firmware</li>
+<li>Desktop GUI application</li>
+<li>Automated pass/fail system</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>🛠️ Debug Logs</h3>
+<div class="log">
+[INFO] System Booted<br>
+[DEBUG] UART handshake success<br>
+[WARN] Connector unstable<br>
+[FIX] Adjusted manually<br>
+[SUCCESS] No smoke 👍
+</div>
+</div>
+
+<div class="section">
+<h3>💬 Observations</h3>
+<ul>
+<li>☕ Chai improves debugging</li>
+<li>🔌 90% issues = wiring</li>
+<li>🐛 10% = interesting bugs</li>
+</ul>
+</div>
+
+<div class="section">
+<h3>💻 Team</h3>
+
+<table class="team">
+<tr>
+<td>
+<div class="member">
+<img src="nitin.jpg"><br>
+<div class="name">Nitin Jain</div>
+<div class="desc">◽Leadership + Execution
+    <br>◽Turning Ideas into Deliverables
+    <br>(The Final Boss of Approvals)</div>
+</div>
+</td>
+<td>
+<div class="member">
+<img src="rahul.jpg"><br>
+<div class="name">Rahul Vishwakarma</div>
+<div class="desc">◽Idea Architect 
+    <br>◽Hardware+ Firmware
+    <br>(Why isn't this working?)</div>
+</div>
+</td>
+
+<td>
+<div class="member">
+<img src="govind.jpg"><br>
+<div class="name">Govind Chauhan</div>
+<div class="desc">◽Communication & low-level magic 
+    <br>◽Handles Bytes, Bugs & Breakdowns
+    <br>(Basically talks to GUI)</div>
+</div>
+</td>
+
+<td>
+<div class="member">
+<img src="abhishek.jpg"><br>
+<div class="name">Abhishek Kumar</div>
+<div class="desc">◽Testing + GUI (Desktop App) 
+    <br>◽Hiding Backend Crimes with Pretty Colors 
+    <br>(Puts Makeup on Bugs)</div>
+</div>
+</td>
+
+<td>
+<div class="member">
+<img src="uday.jpg"><br>
+<div class="name">Uday Dagar</div>
+<div class="desc">◽Hardware + Testing 
+    <br>◽Finding what others Missed 
+    <br>(Professional Blame Distributor)</div>
+</div>
+</td>
+
+
+
+</tr>
+</table>
+
+</div>
+
+<!-- GALLERY -->
+<div class="section full fade">
+<h2>📸 Behind The Scenes</h2>
+<div class="gallery">
+<img src="hardware.jpg">
+<img src="team.jpg">
+</div>
+</div> 
+
+<div class="section">
+<h3>⚙ System Metadata</h3>
+
+<div class="log">
+APP_NAME      = SARVIX<br>
+VERSION       = 1.1 Released<br>
+BUILD         = 1<br>
+RELEASE_TYPE  = FIRST UPDATE<br>
+RELEASE_DATE  = 22-JUN-2026<br>
+ENVIRONMENT   = PRODUCTION<br>
+PLATFORM      = WINDOWS<br>
+STATUS        = STABLE<br>
+BUILD_ID      = SARVIX-1.0.0<br>
+
+INITIAL RELEASE  = 10-June-2026<br>
+FIRST UPDATE     = 22-June-2026 (Added Email Service Feature)<br>
+<ul>
+<li><b>Ownership:</b> Beam Infotech Pvt. Ltd</li>
+<li><b>Classification:</b> Product Testing</li>
+<li><b>Copyright:</b> © 2026 Sarvix. All Rights Reserved.</li>
+</ul>
+</div>
+</div>
+
+<div class="footer">
+Universal JIG Project • Internal Page<br>
+"If you are reading this… you better be one of us."
+</div>
+
+
+
 </body>
 </html>

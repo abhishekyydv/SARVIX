@@ -1,1 +1,13 @@
 /dist/
+/build/
+/build/
+/dist/
+/nbproject/private/
+
+*.class
+*.log
+
+Results/
+Reports/
+
+*.xlsx

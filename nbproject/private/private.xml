@@ -12,12 +12,15 @@
     </editor-bookmarks>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/D:/Abhishekyydv/Abhishek/Basics/UniversalBuckConverter/src/ProjectManagerUI.java</file>
-            <file>file:/D:/Abhishekyydv/Abhishek/Basics/UniversalBuckConverter/src/Main.java</file>
-            <file>file:/D:/Abhishekyydv/Abhishek/Basics/UniversalBuckConverter/src/UserProjectUI.java</file>
-            <file>file:/D:/Abhishekyydv/Abhishek/Basics/UniversalBuckConverter/src/ToleranceConfigDialog.java</file>
-            <file>file:/D:/Abhishekyydv/Abhishek/Basics/UniversalBuckConverter/src/CreateProjectDialog.java</file>
-            <file>file:/D:/Abhishekyydv/Abhishek/Basics/UniversalBuckConverter/src/MainUI.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/ProjectManager.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/EmailService.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/MainUI.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/ToleranceConfigDialog.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/Main.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/ProjectManagerUI.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/UserProjectUI.java</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/resources/easteregg.html</file>
+            <file>file:/D:/Abhishekyydv/ProjectsWorkingOn/Universal%20JIG/GUI/UniversalBuckConverter/src/ExcelLogger.java</file>
         </group>
     </open-files>
 </project-private>

@@ -1,0 +1,65 @@
+{
+  "name": "AFAB",
+  "tabs": [{
+    "tabName": "trgtr",
+    "labels": [{
+      "index": 1,
+      "labelName": "trgtr",
+      "tolerance": {"tolerance": {
+        "current(a)": {
+          "cc Offset": 0,
+          "value": 3,
+          "tolerance": 0
+        },
+        "efficiency": {
+          "offset": 0,
+          "pass": 0,
+          "tolerance": 0
+        },
+        "No. of Iterations": {
+          "iteration Offset": 0,
+          "value": 50,
+          "tolerance": 0
+        },
+        "voltage(v)": {
+          "cv Offset": 0,
+          "value": 13.2,
+          "tolerance": 0
+        },
+        "output current": {
+          "offset": 0.04,
+          "pass": 1.1,
+          "tolerance": 10
+        },
+        "ldr": {
+          "values": {
+            "28": {
+              "offset": 0,
+              "pass": 2400,
+              "name": "e.g. LDR",
+              "tolerance": 5
+            },
+            "29": {
+              "offset": 0,
+              "pass": 2200,
+              "name": "e.g. LDR",
+              "tolerance": 5
+            },
+            "30": {
+              "offset": 0,
+              "pass": 2000,
+              "name": "e.g. LDR",
+              "tolerance": 5
+            }
+          },
+          "enabled": 1
+        },
+        "output voltage": {
+          "offset": 0,
+          "pass": 13.2,
+          "tolerance": 10
+        }
+      }}
+    }]
+  }]
+}

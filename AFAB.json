@@ -1,0 +1,176 @@
+{
+  "name": "AFAB",
+  "tabs": [{
+    "tabName": "Head Lamp",
+    "labels": [
+      {
+        "index": 1,
+        "labelName": "High Beam",
+        "tolerance": {"tolerance": {
+          "current(a)": {
+            "cc Offset": 0,
+            "value": 2.8,
+            "tolerance": 0
+          },
+          "efficiency": {
+            "offset": 0,
+            "pass": 0,
+            "tolerance": 0
+          },
+          "No. of Iterations": {
+            "iteration Offset": 0,
+            "value": 50,
+            "tolerance": 0
+          },
+          "voltage(v)": {
+            "cv Offset": 0,
+            "value": 13.2,
+            "tolerance": 0
+          },
+          "output current": {
+            "offset": 0.04,
+            "pass": 1.1,
+            "tolerance": 5
+          },
+          "ldr": {
+            "values": {
+              "23": {
+                "offset": 0,
+                "pass": 1500,
+                "tolerance": 20
+              },
+              "25": {
+                "offset": 0,
+                "pass": 1500,
+                "tolerance": 20
+              },
+              "26": {
+                "offset": 0,
+                "pass": 1500,
+                "tolerance": 20
+              }
+            },
+            "enabled": 1
+          },
+          "output voltage": {
+            "offset": 0,
+            "pass": 13.2,
+            "tolerance": 5
+          }
+        }}
+      },
+      {
+        "index": 2,
+        "labelName": "Low Beam",
+        "tolerance": {"tolerance": {
+          "current(a)": {
+            "cc Offset": 0,
+            "value": 2.8,
+            "tolerance": 0
+          },
+          "efficiency": {
+            "offset": 0,
+            "pass": 0,
+            "tolerance": 0
+          },
+          "No. of Iterations": {
+            "iteration Offset": 0,
+            "value": 50,
+            "tolerance": 0
+          },
+          "voltage(v)": {
+            "cv Offset": 0,
+            "value": 13.2,
+            "tolerance": 0
+          },
+          "output current": {
+            "offset": 0.04,
+            "pass": 0.77,
+            "tolerance": 5
+          },
+          "ldr": {
+            "values": {
+              "23": {
+                "offset": 0,
+                "pass": 1500,
+                "tolerance": 10
+              },
+              "26": {
+                "offset": 0,
+                "pass": 1500,
+                "tolerance": 10
+              }
+            },
+            "enabled": 1
+          },
+          "output voltage": {
+            "offset": 0,
+            "pass": 13.2,
+            "tolerance": 5
+          }
+        }}
+      },
+      {
+        "index": 3,
+        "labelName": "Position",
+        "tolerance": {"tolerance": {
+          "current(a)": {
+            "cc Offset": 0,
+            "value": 1,
+            "tolerance": 0
+          },
+          "efficiency": {
+            "offset": 0,
+            "pass": 0,
+            "tolerance": 0
+          },
+          "No. of Iterations": {
+            "iteration Offset": 0,
+            "value": 50,
+            "tolerance": 0
+          },
+          "voltage(v)": {
+            "cv Offset": 0,
+            "value": 13.5,
+            "tolerance": 0
+          },
+          "output current": {
+            "offset": 0.04,
+            "pass": 0.19,
+            "tolerance": 10
+          },
+          "ldr": {
+            "values": {
+              "27": {
+                "offset": 0,
+                "pass": 1400,
+                "tolerance": 10
+              },
+              "28": {
+                "offset": 0,
+                "pass": 1400,
+                "tolerance": 10
+              },
+              "29": {
+                "offset": 0,
+                "pass": 1400,
+                "tolerance": 10
+              },
+              "30": {
+                "offset": 0,
+                "pass": 1400,
+                "tolerance": 10
+              }
+            },
+            "enabled": 1
+          },
+          "output voltage": {
+            "offset": 0,
+            "pass": 13.5,
+            "tolerance": 5
+          }
+        }}
+      }
+    ]
+  }]
+}

@@ -1,0 +1,15 @@
+{
+    "ambientTemp": 55,
+    "r2_resValue": 10,
+    "mosTemp": 55,
+    "sysErrVol": 0,
+    "uvloLimit": 10,
+    "ntcNomRes": 10,
+    "sysErrCurr": -0.04,
+    "resolutionValue": 4096,
+    "ovloLimit": 24,
+    "vddValue": 5,
+    "testingTimeout": 5000,
+    "shortCircuitLimit": 5,
+    "beta": 3455
+}
